@@ -34,7 +34,15 @@ export function Timeline({ events }: TimelineProps) {
                 <p className="font-semibold">{event.label}</p>
                 <p className="text-sm">{event.timestamp}</p>
               </div>
-              <p className="mt-2 text-sm">{event.description}</p>
+              <div className="mt-2 space-y-2 text-sm">
+                <p>{event.description}</p>
+                <p>
+                  <span className="font-semibold">What this means:</span> {event.meaning}
+                </p>
+                <p>
+                  <span className="font-semibold">Your action:</span> {event.action}
+                </p>
+              </div>
             </div>
           </div>
         </li>
