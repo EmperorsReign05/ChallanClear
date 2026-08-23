@@ -1,11 +1,10 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/badge";
-import { HeroCaseWorkbench } from "@/components/hero-case-workbench";
+import { HeroCaseExperience } from "@/components/hero-case-experience";
 import { StatCard } from "@/components/stat-card";
-import { Timeline } from "@/components/timeline";
 import { VerificationItem } from "@/components/verification-item";
-import { caseInbox, heroCase, heroTimeline, heroVerification } from "@/lib/mock-data";
+import { caseInbox, heroCase, heroVerification } from "@/lib/mock-data";
 import { getCaseStatePresentation } from "@/lib/case-state";
 
 const heroFinding = heroCase.findings[0];
@@ -228,12 +227,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section
-        id="build-case"
-        className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8"
-      >
-        <HeroCaseWorkbench heroCase={heroCase} />
+      <HeroCaseExperience heroCase={heroCase} />
 
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -342,25 +338,6 @@ export default function HomePage() {
                 })}
               </div>
             </section>
-          </div>
-        </article>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8">
-        <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-medium text-slate-600">Case timeline</p>
-              <h2 className="mt-1 text-2xl font-semibold text-ink">Authority review</h2>
-            </div>
-            <Badge tone="warning">Mock workflow</Badge>
-          </div>
-          <p className="mt-4 text-sm leading-6 text-slate-600">
-            Each case event explains what happened, what it means, and what you need to do
-            next so the citizen is not left guessing.
-          </p>
-          <div className="mt-6">
-            <Timeline events={heroTimeline} />
           </div>
         </article>
       </section>

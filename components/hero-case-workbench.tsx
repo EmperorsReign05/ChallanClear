@@ -4,13 +4,19 @@ import { ChangeEvent, useMemo, useState } from "react";
 
 import { Badge } from "@/components/badge";
 import { draftDispute, explainFinding, extractEvidence, interpretCitizenDescription } from "@/lib/ai";
-import { CaseRecord, DraftDispute, EvidenceExtraction } from "@/lib/types";
+import { CaseRecord, DraftDispute, EvidenceExtraction, HeroCaseFlowStage } from "@/lib/types";
 
 type HeroCaseWorkbenchProps = {
   heroCase: CaseRecord;
+  stage: HeroCaseFlowStage;
+  onStageChange: (stage: HeroCaseFlowStage) => void;
 };
 
-export function HeroCaseWorkbench({ heroCase }: HeroCaseWorkbenchProps) {
+export function HeroCaseWorkbench({
+  heroCase,
+  stage,
+  onStageChange
+}: HeroCaseWorkbenchProps) {
   const finding = heroCase.findings[0];
   const [selectedFileName, setSelectedFileName] = useState("");
   const [extraction, setExtraction] = useState<EvidenceExtraction | null>(null);
@@ -45,6 +51,7 @@ export function HeroCaseWorkbench({ heroCase }: HeroCaseWorkbenchProps) {
     }
 
     setExtraction(extractEvidence(selectedFileName));
+    onStageChange("REVIEW");
   }
 
   function handleGenerateDraft() {
@@ -61,6 +68,7 @@ export function HeroCaseWorkbench({ heroCase }: HeroCaseWorkbenchProps) {
         extraction ?? undefined
       )
     );
+    onStageChange("REVIEW");
   }
 
   return (
@@ -289,6 +297,28 @@ export function HeroCaseWorkbench({ heroCase }: HeroCaseWorkbenchProps) {
               className="w-full rounded-xl border border-line px-3 py-2 text-ink"
             />
           </label>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-600">
+              Review the wording carefully before sending it into the case timeline.
+            </p>
+            <button
+              type="button"
+              onClick={() => onStageChange("SUBMITTED")}
+              className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white"
+            >
+              Submit case
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {stage === "SUBMITTED" ? (
+        <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+          <p className="text-sm font-semibold">Case submitted</p>
+          <p className="mt-2 text-sm leading-6">
+            Your dispute draft, supporting explanation, and attached evidence are ready
+            for the synthetic authority workflow.
+          </p>
         </div>
       ) : null}
     </article>
