@@ -4,21 +4,48 @@ export type VehicleClass =
   | "Motorcycle"
   | "Goods Carrier";
 
-export type ChallanStatus = "Unpaid" | "Disputed" | "Resolved" | "Paid";
-
 export type PaymentStatus = "Pending" | "Successful" | "Not initiated";
 
 export type VerificationStatus = "match" | "mismatch" | "review";
 
-export type DisputeStatus =
-  | "Submitted"
-  | "Evidence received"
-  | "Forwarded for review"
-  | "Authority review"
-  | "Decision"
-  | "Resolved";
-
 export type TimelineState = "complete" | "current" | "upcoming";
+
+export type CaseState =
+  | "DRAFT"
+  | "SUBMITTED"
+  | "EVIDENCE_RECEIVED"
+  | "FORWARDED"
+  | "UNDER_REVIEW"
+  | "MORE_EVIDENCE_REQUIRED"
+  | "RESOLVED"
+  | "UPHELD"
+  | "FOLLOW_UP_REQUIRED"
+  | "ESCALATION_REQUIRED"
+  | "CLOSED";
+
+export type FindingType =
+  | "REGISTRATION_MISMATCH"
+  | "VEHICLE_CLASS_MISMATCH"
+  | "VEHICLE_MISMATCH"
+  | "LOCATION_CONFLICT"
+  | "DUPLICATE_CHALLAN"
+  | "PAYMENT_MISMATCH";
+
+export type FindingSeverity = "info" | "warning" | "critical";
+
+export type FindingStatus = "detected" | "resolved" | "needs_review";
+
+export type Finding = {
+  id: string;
+  type: FindingType;
+  severity: FindingSeverity;
+  title: string;
+  explanation: string;
+  status: FindingStatus;
+  fieldLabel: string;
+  fieldStatus: VerificationStatus;
+  evidenceRequired?: string[];
+};
 
 export type VerificationItem = {
   label: string;
@@ -47,24 +74,49 @@ export type ChallanRecord = {
   date: string;
   time: string;
   location: string;
-  status: ChallanStatus;
   paymentStatus: PaymentStatus;
   authority: string;
   summary: string;
-  dataConsistencyScore: number;
-  issueDetected?: string;
 };
 
-export type DashboardCase = {
+export type EvidenceStrength = "Strong" | "Partial";
+
+export type EvidenceItem = {
+  id: string;
+  name: string;
+  kind: "government_record" | "citizen_upload" | "challan_record";
+  status: "recommended" | "uploaded" | "optional" | "missing";
+  supports: string;
+  reason: string;
+  extractedValue?: string;
+};
+
+export type CaseResolution = {
+  title: string;
+  summary: string;
+};
+
+export type CaseRecord = {
+  id: string;
+  caseNumber: string;
+  title: string;
+  summary: string;
+  state: CaseState;
+  nextAction: string;
+  nextActionDetail: string;
   challan: ChallanRecord;
   vehicle: VehicleRecord;
-  verification: VerificationItem[];
-  nextAction: string;
+  findings: Finding[];
+  evidence: EvidenceItem[];
+  evidenceStrength: EvidenceStrength;
+  resolution?: CaseResolution;
 };
 
 export type TimelineEvent = {
   label: string;
   timestamp: string;
   description: string;
+  meaning: string;
+  action: string;
   state: TimelineState;
 };

@@ -1,7 +1,16 @@
-import { DashboardCase } from "@/lib/types";
+import { groupCasesByAttention } from "@/lib/case-state";
+import { verifyChallan } from "@/lib/verification";
+import { CaseRecord, TimelineEvent, VerificationItem } from "@/lib/types";
 
-export const dashboardCases: DashboardCase[] = [
+const seededCases: CaseRecord[] = [
   {
+    id: "case-hero",
+    caseNumber: "CC-28491",
+    title: "Wrong vehicle information",
+    summary: "The challan lists the vehicle as a Bus, but the vehicle record says Motor Car.",
+    state: "UNDER_REVIEW",
+    nextAction: "Build my case",
+    nextActionDetail: "Nothing required right now after submission.",
     challan: {
       id: "challan-hero",
       challanNumber: "CHL-28491",
@@ -12,12 +21,9 @@ export const dashboardCases: DashboardCase[] = [
       date: "2026-08-18",
       time: "10:42",
       location: "Jaipur, Tonk Road",
-      status: "Disputed",
       paymentStatus: "Not initiated",
       authority: "Jaipur Traffic Police",
-      summary: "Vehicle class mismatch detected before payment.",
-      dataConsistencyScore: 7,
-      issueDetected: "The challan lists the vehicle as a Bus, while the vehicle record identifies it as a Motor Car."
+      summary: "Potential mismatch detected before payment."
     },
     vehicle: {
       id: "vehicle-hero",
@@ -29,84 +35,100 @@ export const dashboardCases: DashboardCase[] = [
       state: "Rajasthan",
       registrationStatus: "Active"
     },
-    verification: [
+    findings: [],
+    evidence: [
       {
-        label: "Registration",
-        status: "match",
-        detail: "The registration number matches the vehicle record."
+        id: "hero-record",
+        name: "Government vehicle record",
+        kind: "government_record",
+        status: "uploaded",
+        supports: "Vehicle is a Motor Car",
+        reason: "The registered vehicle record directly supports the expected vehicle classification.",
+        extractedValue: "Vehicle class = Motor Car"
       },
       {
-        label: "Vehicle class",
-        status: "mismatch",
-        detail: "Challan says Bus, but the vehicle record says Motor Car."
+        id: "hero-rc",
+        name: "Registration Certificate",
+        kind: "citizen_upload",
+        status: "recommended",
+        supports: "Vehicle is a Motor Car",
+        reason: "Recommended because it directly supports the vehicle classification in the vehicle record."
       },
       {
-        label: "Offence",
-        status: "match",
-        detail: "The offence is recognized and formatted correctly."
-      },
-      {
-        label: "Evidence",
-        status: "review",
-        detail: "RC upload recommended to support classification."
+        id: "hero-photo",
+        name: "Challan photograph",
+        kind: "challan_record",
+        status: "recommended",
+        supports: "Challan records vehicle as Bus",
+        reason: "Recommended because it shows how the challan recorded the vehicle information."
       }
     ],
-    nextAction: "Review the mismatch, attach supporting documents, and submit the dispute."
+    evidenceStrength: "Partial"
   },
   {
+    id: "case-evidence",
+    caseNumber: "CC-39102",
+    title: "More evidence requested",
+    summary: "The authority requested an RC to continue reviewing the vehicle-class mismatch.",
+    state: "MORE_EVIDENCE_REQUIRED",
+    nextAction: "Upload your RC",
+    nextActionDetail: "Add the RC so the authority can continue the review.",
     challan: {
-      id: "challan-correct",
-      challanNumber: "CHL-30517",
-      vehicleNumber: "DL8CAF7781",
-      vehicleClass: "Motor Car",
+      id: "challan-evidence",
+      challanNumber: "CHL-39102",
+      vehicleNumber: "KA03MN2201",
+      vehicleClass: "Bus",
       offence: "No Parking Zone",
-      amount: 800,
-      date: "2026-08-15",
-      time: "18:05",
-      location: "New Delhi, Connaught Place",
-      status: "Paid",
-      paymentStatus: "Successful",
-      authority: "Delhi Traffic Police",
-      summary: "No obvious inconsistency found.",
-      dataConsistencyScore: 10
+      amount: 1200,
+      date: "2026-08-17",
+      time: "16:30",
+      location: "Bengaluru, Residency Road",
+      paymentStatus: "Not initiated",
+      authority: "Bengaluru Traffic Police",
+      summary: "Authority needs more supporting evidence."
     },
     vehicle: {
-      id: "vehicle-correct",
-      registrationNumber: "DL8CAF7781",
+      id: "vehicle-evidence",
+      registrationNumber: "KA03MN2201",
       vehicleClass: "Motor Car",
-      make: "Maruti Suzuki",
-      model: "Baleno",
+      make: "Honda",
+      model: "City",
       fuelType: "Petrol",
-      state: "Delhi",
+      state: "Karnataka",
       registrationStatus: "Active"
     },
-    verification: [
+    findings: [],
+    evidence: [
       {
-        label: "Registration",
-        status: "match",
-        detail: "Registration number matches."
+        id: "evidence-record",
+        name: "Government vehicle record",
+        kind: "government_record",
+        status: "uploaded",
+        supports: "Vehicle is a Motor Car",
+        reason: "The government vehicle record already points to the reported mismatch.",
+        extractedValue: "Vehicle class = Motor Car"
       },
       {
-        label: "Vehicle class",
-        status: "match",
-        detail: "Vehicle class matches the vehicle record."
-      },
-      {
-        label: "Offence",
-        status: "match",
-        detail: "Offence details are complete."
-      },
-      {
-        label: "Payment",
-        status: "match",
-        detail: "Payment status is marked successful."
+        id: "evidence-rc",
+        name: "Registration Certificate",
+        kind: "citizen_upload",
+        status: "missing",
+        supports: "Vehicle is a Motor Car",
+        reason: "Needed because it adds citizen-side proof of the reported classification."
       }
     ],
-    nextAction: "No obvious data issue detected. This challan can be treated as paid."
+    evidenceStrength: "Partial"
   },
   {
+    id: "case-payment",
+    caseNumber: "CC-30217",
+    title: "Payment mismatch",
+    summary: "Payment succeeded, but the challan status has not updated yet.",
+    state: "RESOLVED",
+    nextAction: "View resolution",
+    nextActionDetail: "No further action is needed.",
     challan: {
-      id: "challan-pending-payment",
+      id: "challan-payment",
       challanNumber: "CHL-30902",
       vehicleNumber: "MH12AB4482",
       vehicleClass: "Motor Car",
@@ -115,12 +137,9 @@ export const dashboardCases: DashboardCase[] = [
       date: "2026-08-16",
       time: "09:15",
       location: "Pune, FC Road",
-      status: "Resolved",
       paymentStatus: "Pending",
       authority: "Pune Traffic Police",
-      summary: "Payment record mismatch between receipt and portal status.",
-      dataConsistencyScore: 8,
-      issueDetected: "The payment provider shows success, but the challan portal still shows pending."
+      summary: "Payment reconciliation completed in the mock authority workflow."
     },
     vehicle: {
       id: "vehicle-payment",
@@ -132,61 +151,97 @@ export const dashboardCases: DashboardCase[] = [
       state: "Maharashtra",
       registrationStatus: "Active"
     },
-    verification: [
+    findings: [],
+    evidence: [
       {
-        label: "Registration",
-        status: "match",
-        detail: "Registration number matches."
-      },
-      {
-        label: "Vehicle class",
-        status: "match",
-        detail: "Vehicle class matches."
-      },
-      {
-        label: "Payment",
-        status: "review",
-        detail: "Portal and receipt status do not agree."
-      },
-      {
-        label: "Evidence",
-        status: "match",
-        detail: "Receipt attached in the synthetic record."
+        id: "payment-receipt",
+        name: "Payment receipt",
+        kind: "citizen_upload",
+        status: "uploaded",
+        supports: "Payment completed successfully",
+        reason: "The receipt proves the payment status and supports reconciliation.",
+        extractedValue: "Payment status = Successful"
       }
     ],
-    nextAction: "Use the payment receipt to request a status correction."
+    evidenceStrength: "Strong",
+    resolution: {
+      title: "Payment reconciled",
+      summary: "The synthetic authority updated the challan record after reviewing the payment receipt."
+    }
   }
 ];
 
-export const heroTimeline = [
+export const cases: CaseRecord[] = seededCases.map((entry) => ({
+  ...entry,
+  findings: verifyChallan(entry.challan, entry.vehicle, entry.evidence)
+}));
+
+export const heroCase = cases[0];
+
+export const caseInbox = groupCasesByAttention(cases);
+
+export const heroVerification: VerificationItem[] = [
+  {
+    label: "Registration",
+    status: "match",
+    detail: "The registration number matches the vehicle record."
+  },
+  {
+    label: "Vehicle class",
+    status: "mismatch",
+    detail: "Challan says Bus, but the vehicle record says Motor Car."
+  },
+  {
+    label: "Offence",
+    status: "match",
+    detail: "The offence is recognized and formatted correctly."
+  },
+  {
+    label: "Evidence",
+    status: "review",
+    detail: "A Registration Certificate would strengthen the case."
+  }
+];
+
+export const heroTimeline: TimelineEvent[] = [
   {
     label: "Submitted",
     timestamp: "22 Aug 2026, 11:42 AM",
-    description: "Your dispute was submitted to the prototype authority workflow.",
+    description: "Your case was submitted to the prototype authority workflow.",
+    meaning: "The authority has received your structured dispute and attached evidence.",
+    action: "Nothing required right now.",
     state: "complete"
   },
   {
     label: "Evidence received",
     timestamp: "22 Aug 2026, 11:43 AM",
     description: "The RC and challan image were attached to the case.",
+    meaning: "The authority can now compare the uploaded evidence with the challan details.",
+    action: "Nothing required right now.",
     state: "complete"
   },
   {
     label: "Forwarded for review",
     timestamp: "22 Aug 2026, 11:44 AM",
     description: "The case was routed to the issuing authority for review.",
+    meaning: "The responsible authority now has the evidence and reported discrepancy.",
+    action: "Nothing required right now.",
     state: "complete"
   },
   {
     label: "Authority review",
     timestamp: "In progress",
-    description: "No action is needed right now. The authority is reviewing the mismatch.",
+    description: "The issuing authority is reviewing the discrepancy between the challan and vehicle record.",
+    meaning: "The case is still active and has not reached a final decision.",
+    action: "Nothing required. We will let you know when the case changes.",
     state: "current"
   },
   {
     label: "Decision",
     timestamp: "Pending",
     description: "A final response will appear here once the review is complete.",
+    meaning: "The case has not reached a final outcome yet.",
+    action: "No action until the authority responds.",
     state: "upcoming"
   }
-] as const;
+];
