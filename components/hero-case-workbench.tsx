@@ -1,0 +1,296 @@
+"use client";
+
+import { ChangeEvent, useMemo, useState } from "react";
+
+import { Badge } from "@/components/badge";
+import { draftDispute, explainFinding, extractEvidence, interpretCitizenDescription } from "@/lib/ai";
+import { CaseRecord, DraftDispute, EvidenceExtraction } from "@/lib/types";
+
+type HeroCaseWorkbenchProps = {
+  heroCase: CaseRecord;
+};
+
+export function HeroCaseWorkbench({ heroCase }: HeroCaseWorkbenchProps) {
+  const finding = heroCase.findings[0];
+  const [selectedFileName, setSelectedFileName] = useState("");
+  const [extraction, setExtraction] = useState<EvidenceExtraction | null>(null);
+  const [citizenDescription, setCitizenDescription] = useState(
+    "My car is listed as a bus and this challan looks incorrect."
+  );
+  const [dispute, setDispute] = useState<DraftDispute | null>(null);
+
+  const issueSuggestions = useMemo(
+    () => interpretCitizenDescription(citizenDescription),
+    [citizenDescription]
+  );
+
+  const aiExplanation = useMemo(() => {
+    if (!finding) {
+      return "";
+    }
+
+    return explainFinding(finding, heroCase.challan, heroCase.vehicle, extraction ?? undefined);
+  }, [extraction, finding, heroCase.challan, heroCase.vehicle]);
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    setSelectedFileName(file?.name ?? "");
+    setExtraction(null);
+    setDispute(null);
+  }
+
+  function handleAnalyzeDocument() {
+    if (!selectedFileName) {
+      return;
+    }
+
+    setExtraction(extractEvidence(selectedFileName));
+  }
+
+  function handleGenerateDraft() {
+    if (!finding) {
+      return;
+    }
+
+    setDispute(
+      draftDispute(
+        citizenDescription,
+        finding,
+        heroCase.challan,
+        heroCase.vehicle,
+        extraction ?? undefined
+      )
+    );
+  }
+
+  return (
+    <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-slate-600">Let&apos;s build your case</p>
+          <h2 className="mt-1 text-2xl font-semibold text-ink">
+            Evidence should support a claim
+          </h2>
+        </div>
+        <Badge>Interactive prototype</Badge>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
+        <p className="text-sm font-semibold text-ink">Claim</p>
+        <p className="mt-2 text-sm leading-6 text-slate-700">
+          The vehicle class on the challan is incorrect.
+        </p>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {heroCase.evidence.map((item) => (
+          <article key={item.id} className="rounded-2xl border border-line p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="font-semibold text-ink">{item.name}</p>
+                <p className="mt-1 text-sm text-slate-600">{item.reason}</p>
+              </div>
+              <Badge
+                tone={
+                  item.status === "uploaded"
+                    ? "success"
+                    : item.status === "recommended"
+                      ? "warning"
+                      : "neutral"
+                }
+              >
+                {item.status === "uploaded"
+                  ? "Ready"
+                  : item.status === "recommended"
+                    ? "Recommended"
+                    : item.status === "missing"
+                      ? "Missing"
+                      : "Optional"}
+              </Badge>
+            </div>
+            <p className="mt-3 text-sm text-slate-700">
+              <span className="font-semibold">Supports:</span> {item.supports}
+            </p>
+            {item.extractedValue ? (
+              <p className="mt-2 text-sm text-slate-700">
+                <span className="font-semibold">Available now:</span> {item.extractedValue}
+              </p>
+            ) : null}
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-line p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-ink">Upload supporting RC</p>
+            <p className="mt-1 text-sm text-slate-600">
+              Recommended because it directly supports the vehicle classification in the
+              vehicle record.
+            </p>
+          </div>
+          <Badge tone="warning">AI-assisted extraction</Badge>
+        </div>
+        <label className="mt-4 block">
+          <span className="mb-2 block text-sm font-medium text-slate-700">Choose a file</span>
+          <input
+            type="file"
+            accept=".jpg,.jpeg,.png,.pdf"
+            onChange={handleFileChange}
+            className="block w-full rounded-2xl border border-line px-4 py-3 text-sm text-slate-700 file:mr-4 file:rounded-xl file:border-0 file:bg-ink file:px-4 file:py-2 file:font-semibold file:text-white"
+          />
+        </label>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <button
+            type="button"
+            onClick={handleAnalyzeDocument}
+            disabled={!selectedFileName}
+            className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+          >
+            Analyze with AI
+          </button>
+          <p className="text-sm text-slate-600">
+            {selectedFileName ? `Selected: ${selectedFileName}` : "No file selected yet."}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
+        <p className="text-sm font-semibold">Evidence coverage: {heroCase.evidenceStrength}</p>
+        <p className="mt-2 text-sm leading-6">
+          Adding the Registration Certificate strengthens the case by providing
+          citizen-side proof that the vehicle is recorded as a Motor Car.
+        </p>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-line bg-white p-4">
+        <p className="text-sm font-semibold text-ink">Tell us what happened</p>
+        <p className="mt-1 text-sm text-slate-600">
+          You do not need to know the official grievance category before starting.
+        </p>
+        <textarea
+          value={citizenDescription}
+          onChange={(event) => setCitizenDescription(event.target.value)}
+          rows={4}
+          className="mt-4 w-full rounded-2xl border border-line px-4 py-3 text-sm text-ink outline-none transition focus:border-blue-500"
+          placeholder="Describe the problem in your own words..."
+        />
+        <div className="mt-4 flex flex-wrap gap-2">
+          {issueSuggestions.map((item) => (
+            <Badge key={item.issue} tone={item.confidence === "high" ? "danger" : "warning"}>
+              {item.issue}
+            </Badge>
+          ))}
+        </div>
+      </div>
+
+      {extraction ? (
+        <div className="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-blue-950">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold">AI extracted</p>
+              <p className="mt-1 text-sm">{extraction.sourceLabel}.</p>
+            </div>
+            <Badge tone="warning">Review before use</Badge>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <label className="text-sm">
+              <span className="mb-1 block font-medium">Vehicle number</span>
+              <input
+                value={extraction.vehicleNumber ?? ""}
+                onChange={(event) =>
+                  setExtraction((current) =>
+                    current ? { ...current, vehicleNumber: event.target.value } : current
+                  )
+                }
+                className="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-ink"
+              />
+            </label>
+            <label className="text-sm">
+              <span className="mb-1 block font-medium">Vehicle class</span>
+              <input
+                value={extraction.vehicleClass ?? ""}
+                onChange={(event) =>
+                  setExtraction((current) =>
+                    current ? { ...current, vehicleClass: event.target.value } : current
+                  )
+                }
+                className="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-ink"
+              />
+            </label>
+            <label className="text-sm sm:col-span-2">
+              <span className="mb-1 block font-medium">Model</span>
+              <input
+                value={extraction.model ?? ""}
+                onChange={(event) =>
+                  setExtraction((current) =>
+                    current ? { ...current, model: event.target.value } : current
+                  )
+                }
+                className="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-ink"
+              />
+            </label>
+          </div>
+          <p className="mt-4 text-sm leading-6">{aiExplanation}</p>
+        </div>
+      ) : null}
+
+      <div className="mt-6 rounded-2xl border border-line bg-slate-900 p-4 text-white">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold">Generate structured dispute</p>
+            <p className="mt-1 text-sm text-slate-300">
+              AI uses the detected finding, your description, and uploaded evidence.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleGenerateDraft}
+            className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-slate-900"
+          >
+            Generate draft
+          </button>
+        </div>
+      </div>
+
+      {dispute ? (
+        <div className="mt-6 rounded-2xl border border-line p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-ink">Your dispute is ready</p>
+              <p className="mt-1 text-sm text-slate-600">
+                Review and edit the draft before submission.
+              </p>
+            </div>
+            <Badge tone="success">Citizen review required</Badge>
+          </div>
+          <label className="mt-4 block text-sm">
+            <span className="mb-1 block font-medium text-slate-700">Subject</span>
+            <input
+              value={dispute.subject}
+              onChange={(event) =>
+                setDispute((current) =>
+                  current ? { ...current, subject: event.target.value } : current
+                )
+              }
+              className="w-full rounded-xl border border-line px-3 py-2 text-ink"
+            />
+          </label>
+          <label className="mt-4 block text-sm">
+            <span className="mb-1 block font-medium text-slate-700">Draft</span>
+            <textarea
+              value={dispute.body}
+              onChange={(event) =>
+                setDispute((current) =>
+                  current ? { ...current, body: event.target.value } : current
+                )
+              }
+              rows={7}
+              className="w-full rounded-xl border border-line px-3 py-2 text-ink"
+            />
+          </label>
+        </div>
+      ) : null}
+    </article>
+  );
+}
