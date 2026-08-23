@@ -110,6 +110,13 @@ export type DraftDispute = {
   body: string;
 };
 
+export type HeroCaseFlowStage =
+  | "BUILDING"
+  | "REVIEW"
+  | "SUBMITTED"
+  | "UNDER_REVIEW"
+  | "RESOLVED";
+
 export type CaseResolution = {
   title: string;
   summary: string;
