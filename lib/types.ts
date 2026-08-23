@@ -91,6 +91,25 @@ export type EvidenceItem = {
   extractedValue?: string;
 };
 
+export type CitizenIssueSuggestion = {
+  issue: string;
+  confidence: "high" | "medium";
+};
+
+export type EvidenceExtraction = {
+  documentType: "Registration Certificate" | "Challan image" | "Payment receipt" | "Other";
+  vehicleNumber?: string;
+  vehicleClass?: string;
+  model?: string;
+  paymentStatus?: string;
+  sourceLabel: string;
+};
+
+export type DraftDispute = {
+  subject: string;
+  body: string;
+};
+
 export type CaseResolution = {
   title: string;
   summary: string;
