@@ -1,10 +1,11 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/badge";
+import { HeroCaseWorkbench } from "@/components/hero-case-workbench";
 import { StatCard } from "@/components/stat-card";
 import { Timeline } from "@/components/timeline";
 import { VerificationItem } from "@/components/verification-item";
-import { caseInbox, cases, heroCase, heroTimeline, heroVerification } from "@/lib/mock-data";
+import { caseInbox, heroCase, heroTimeline, heroVerification } from "@/lib/mock-data";
 import { getCaseStatePresentation } from "@/lib/case-state";
 
 const heroFinding = heroCase.findings[0];
@@ -231,70 +232,7 @@ export default function HomePage() {
         id="build-case"
         className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8"
       >
-        <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-medium text-slate-600">Let&apos;s build your case</p>
-              <h2 className="mt-1 text-2xl font-semibold text-ink">
-                Evidence should support a claim
-              </h2>
-            </div>
-            <Badge>Prototype guidance</Badge>
-          </div>
-
-          <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
-            <p className="text-sm font-semibold text-ink">Claim</p>
-            <p className="mt-2 text-sm leading-6 text-slate-700">
-              The vehicle class on the challan is incorrect.
-            </p>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {heroCase.evidence.map((item) => (
-              <article key={item.id} className="rounded-2xl border border-line p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="font-semibold text-ink">{item.name}</p>
-                    <p className="mt-1 text-sm text-slate-600">{item.reason}</p>
-                  </div>
-                  <Badge
-                    tone={
-                      item.status === "uploaded"
-                        ? "success"
-                        : item.status === "recommended"
-                          ? "warning"
-                          : "neutral"
-                    }
-                  >
-                    {item.status === "uploaded"
-                      ? "Ready"
-                      : item.status === "recommended"
-                        ? "Recommended"
-                        : item.status === "missing"
-                          ? "Missing"
-                          : "Optional"}
-                  </Badge>
-                </div>
-                <p className="mt-3 text-sm text-slate-700">
-                  <span className="font-semibold">Supports:</span> {item.supports}
-                </p>
-                {item.extractedValue ? (
-                  <p className="mt-2 text-sm text-slate-700">
-                    <span className="font-semibold">Available now:</span> {item.extractedValue}
-                  </p>
-                ) : null}
-              </article>
-            ))}
-          </div>
-
-          <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
-            <p className="text-sm font-semibold">Evidence coverage: {heroCase.evidenceStrength}</p>
-            <p className="mt-2 text-sm leading-6">
-              Adding the Registration Certificate would strengthen the case by providing
-              citizen-side proof that the vehicle is recorded as a Motor Car.
-            </p>
-          </div>
-        </article>
+        <HeroCaseWorkbench heroCase={heroCase} />
 
         <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
           <div className="flex items-center justify-between gap-3">
