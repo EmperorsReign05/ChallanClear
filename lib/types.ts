@@ -126,6 +126,17 @@ export type MoreEvidenceFlowStage =
   | "RESUBMITTED"
   | "BACK_IN_REVIEW";
 
+export type CaseFlowKind = "hero" | "moreEvidence";
+
+export type CaseFlowStage = HeroCaseFlowStage | MoreEvidenceFlowStage;
+
+export type CaseFlowState = {
+  caseNumber: string;
+  kind: CaseFlowKind;
+  stage: CaseFlowStage;
+  updatedAt: string;
+};
+
 export type CaseResolution = {
   title: string;
   summary: string;
