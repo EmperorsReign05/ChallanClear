@@ -89,6 +89,8 @@ export type EvidenceItem = {
   supports: string;
   reason: string;
   extractedValue?: string;
+  evidenceVehicleNumber?: string;
+  duplicateGroupKey?: string;
 };
 
 export type CitizenIssueSuggestion = {

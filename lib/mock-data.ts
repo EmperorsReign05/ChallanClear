@@ -270,6 +270,118 @@ const seededCases: CaseRecord[] = [
       }
     ],
     evidenceStrength: "Partial"
+  },
+  {
+    id: "case-wrong-vehicle",
+    caseNumber: "CC-42881",
+    title: "Wrong vehicle",
+    summary: "The challan number plate does not match the vehicle shown in supporting evidence.",
+    state: "MORE_EVIDENCE_REQUIRED",
+    nextAction: "Review vehicle mismatch",
+    nextActionDetail: "The registration in the challan appears to differ from the supporting image.",
+    challan: {
+      id: "challan-wrong-vehicle",
+      challanNumber: "CHL-42881",
+      vehicleNumber: "RJ14XX1234",
+      vehicleClass: "Motor Car",
+      offence: "Signal Jump",
+      amount: 1100,
+      date: "2026-08-19",
+      time: "09:50",
+      location: "Jaipur, MI Road",
+      paymentStatus: "Not initiated",
+      authority: "Jaipur Traffic Police",
+      summary: "The supporting image appears to show a different vehicle number."
+    },
+    vehicle: {
+      id: "vehicle-wrong-vehicle",
+      registrationNumber: "RJ14XX1234",
+      vehicleClass: "Motor Car",
+      make: "Maruti Suzuki",
+      model: "Swift",
+      fuelType: "Petrol",
+      state: "Rajasthan",
+      registrationStatus: "Active"
+    },
+    findings: [],
+    evidence: [
+      {
+        id: "wrong-vehicle-record",
+        name: "Government vehicle record",
+        kind: "government_record",
+        status: "uploaded",
+        supports: "Vehicle registration on file",
+        reason: "The government vehicle record shows the registered number for the expected vehicle.",
+        extractedValue: "Vehicle number = RJ14XX1234"
+      },
+      {
+        id: "wrong-vehicle-photo",
+        name: "Challan image",
+        kind: "challan_record",
+        status: "uploaded",
+        supports: "Visible number plate in evidence",
+        reason: "The challan image appears to show a different number plate than the challan record.",
+        extractedValue: "Visible plate = RJ14XX1284",
+        evidenceVehicleNumber: "RJ14XX1284"
+      }
+    ],
+    evidenceStrength: "Strong"
+  },
+  {
+    id: "case-duplicate",
+    caseNumber: "CC-43510",
+    title: "Potential duplicate challan",
+    summary: "Two synthetic records appear to represent the same incident.",
+    state: "FOLLOW_UP_REQUIRED",
+    ageInDays: 5,
+    nextAction: "Review duplicate records",
+    nextActionDetail: "The available challan records may refer to the same offence, date, and location.",
+    challan: {
+      id: "challan-duplicate",
+      challanNumber: "CHL-43510",
+      vehicleNumber: "DL8CAF7781",
+      vehicleClass: "Motor Car",
+      offence: "No Parking Zone",
+      amount: 800,
+      date: "2026-08-14",
+      time: "18:05",
+      location: "New Delhi, Connaught Place",
+      paymentStatus: "Not initiated",
+      authority: "Delhi Traffic Police",
+      summary: "A possible duplicate may have been created for the same incident."
+    },
+    vehicle: {
+      id: "vehicle-duplicate",
+      registrationNumber: "DL8CAF7781",
+      vehicleClass: "Motor Car",
+      make: "Maruti Suzuki",
+      model: "Baleno",
+      fuelType: "Petrol",
+      state: "Delhi",
+      registrationStatus: "Active"
+    },
+    findings: [],
+    evidence: [
+      {
+        id: "duplicate-record-1",
+        name: "Primary challan record",
+        kind: "challan_record",
+        status: "uploaded",
+        supports: "Base challan for the reported incident",
+        reason: "This synthetic record contains the original challan details.",
+        duplicateGroupKey: "dup-delhi-2026-08-14-cp"
+      },
+      {
+        id: "duplicate-record-2",
+        name: "Secondary challan record",
+        kind: "challan_record",
+        status: "uploaded",
+        supports: "Second challan with matching incident details",
+        reason: "This second synthetic record appears to describe the same incident.",
+        duplicateGroupKey: "dup-delhi-2026-08-14-cp"
+      }
+    ],
+    evidenceStrength: "Strong"
   }
 ];
 
