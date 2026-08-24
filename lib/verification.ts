@@ -11,6 +11,9 @@ export function verifyChallan(
       typeof item.evidenceVehicleNumber === "string" &&
       item.status === "uploaded"
   );
+  const locationEvidence = evidence.find(
+    (item) => typeof item.evidenceLocation === "string" && item.status === "uploaded"
+  );
   const duplicateEvidence = evidence.filter(
     (item) => typeof item.duplicateGroupKey === "string" && item.status === "uploaded"
   );
@@ -59,6 +62,23 @@ export function verifyChallan(
       fieldLabel: "Duplicate check",
       fieldStatus: "review",
       evidenceRequired: ["Duplicate challan records"]
+    });
+  }
+
+  if (
+    locationEvidence?.evidenceLocation &&
+    locationEvidence.evidenceLocation !== challan.location
+  ) {
+    findings.push({
+      id: `${challan.id}-location`,
+      type: "LOCATION_CONFLICT",
+      severity: "warning",
+      title: "Potential location conflict",
+      explanation: `The challan records the incident location as ${challan.location}, but the supporting evidence points to ${locationEvidence.evidenceLocation}.`,
+      status: "needs_review",
+      fieldLabel: "Location",
+      fieldStatus: "review",
+      evidenceRequired: ["Location evidence", "Travel or parking record"]
     });
   }
 
