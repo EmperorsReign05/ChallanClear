@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/components/badge";
 import { DormantCasePanel } from "@/components/dormant-case-panel";
 import { HeroCaseExperience } from "@/components/hero-case-experience";
+import { MoreEvidencePanel } from "@/components/more-evidence-panel";
 import { StatCard } from "@/components/stat-card";
 import { VerificationItem } from "@/components/verification-item";
 import { caseInbox, cases, heroCase, heroVerification } from "@/lib/mock-data";
@@ -229,6 +230,9 @@ export default function HomePage() {
       </section>
 
       <HeroCaseExperience heroCase={heroCase} />
+      <MoreEvidencePanel
+        caseRecord={cases.find((entry) => entry.caseNumber === "CC-39102") ?? cases[1]}
+      />
       <DormantCasePanel
         cases={cases.filter(
           (entry) =>
