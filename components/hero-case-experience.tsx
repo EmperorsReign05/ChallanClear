@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/components/badge";
 import { HeroCaseWorkbench } from "@/components/hero-case-workbench";
 import { Timeline } from "@/components/timeline";
 import { getHeroTimeline } from "@/lib/hero-case-flow";
-import { CaseRecord, HeroCaseFlowStage } from "@/lib/types";
+import { CaseFlowState, CaseRecord, HeroCaseFlowStage } from "@/lib/types";
 
 type HeroCaseExperienceProps = {
   heroCase: CaseRecord;
@@ -29,8 +29,71 @@ function getStageLabel(stage: HeroCaseFlowStage) {
 
 export function HeroCaseExperience({ heroCase }: HeroCaseExperienceProps) {
   const [stage, setStage] = useState<HeroCaseFlowStage>("BUILDING");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
   const timeline = useMemo(() => getHeroTimeline(stage), [stage]);
   const stageMeta = getStageLabel(stage);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadFlow() {
+      try {
+        const response = await fetch(`/api/cases/${heroCase.caseNumber}/flow`, {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load case state.");
+        }
+
+        const flow = (await response.json()) as CaseFlowState;
+
+        if (!cancelled && flow.kind === "hero") {
+          setStage(flow.stage as HeroCaseFlowStage);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : "Unable to load case state.");
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadFlow();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [heroCase.caseNumber]);
+
+  async function persistStage(nextStage: HeroCaseFlowStage) {
+    setStage(nextStage);
+    setIsSaving(true);
+    setError("");
+
+    try {
+      const response = await fetch(`/api/cases/${heroCase.caseNumber}/flow`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ stage: nextStage })
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to update case state.");
+      }
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Unable to update case state.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   return (
     <>
@@ -38,7 +101,7 @@ export function HeroCaseExperience({ heroCase }: HeroCaseExperienceProps) {
         id="build-case"
         className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8"
       >
-        <HeroCaseWorkbench heroCase={heroCase} stage={stage} onStageChange={setStage} />
+        <HeroCaseWorkbench heroCase={heroCase} stage={stage} onStageChange={persistStage} />
 
         <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
           <div className="flex items-center justify-between gap-3">
@@ -54,24 +117,32 @@ export function HeroCaseExperience({ heroCase }: HeroCaseExperienceProps) {
           <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
             <p className="text-sm font-semibold text-ink">What happens next?</p>
             <p className="mt-2 text-sm leading-6 text-slate-700">
-              {stage === "BUILDING" &&
+              {isLoading && "Loading current case state..."}
+              {!isLoading &&
+                stage === "BUILDING" &&
                 "Upload supporting evidence, review the AI-extracted details, and prepare the dispute."}
-              {stage === "REVIEW" &&
+              {!isLoading &&
+                stage === "REVIEW" &&
                 "Check the grievance draft carefully. The citizen should approve the final wording before submission."}
-              {stage === "SUBMITTED" &&
+              {!isLoading &&
+                stage === "SUBMITTED" &&
                 "The case is ready to be forwarded to the issuing authority in the synthetic workflow."}
-              {stage === "UNDER_REVIEW" &&
+              {!isLoading &&
+                stage === "UNDER_REVIEW" &&
                 "The authority is reviewing the discrepancy. The citizen does not need to do anything right now."}
-              {stage === "RESOLVED" &&
+              {!isLoading &&
+                stage === "RESOLVED" &&
                 "The synthetic authority accepted the mismatch and corrected the vehicle information."}
             </p>
           </div>
+          {error ? <p className="mt-4 text-sm text-rose-700">{error}</p> : null}
+          {isSaving ? <p className="mt-4 text-sm text-slate-600">Saving case state...</p> : null}
 
           {stage === "SUBMITTED" ? (
             <div className="mt-4 flex justify-end">
               <button
                 type="button"
-                onClick={() => setStage("UNDER_REVIEW")}
+                onClick={() => void persistStage("UNDER_REVIEW")}
                 className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white"
               >
                 Send to authority review
@@ -83,7 +154,7 @@ export function HeroCaseExperience({ heroCase }: HeroCaseExperienceProps) {
             <div className="mt-4 flex justify-end">
               <button
                 type="button"
-                onClick={() => setStage("RESOLVED")}
+                onClick={() => void persistStage("RESOLVED")}
                 className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white"
               >
                 Simulate authority correction

@@ -1,12 +1,17 @@
 "use client";
 
-import { ChangeEvent, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/components/badge";
 import { Timeline } from "@/components/timeline";
 import { explainFinding, extractEvidenceForVehicle } from "@/lib/ai";
 import { getMoreEvidenceTimeline } from "@/lib/more-evidence-flow";
-import { CaseRecord, EvidenceExtraction, MoreEvidenceFlowStage } from "@/lib/types";
+import {
+  CaseFlowState,
+  CaseRecord,
+  EvidenceExtraction,
+  MoreEvidenceFlowStage
+} from "@/lib/types";
 
 type MoreEvidencePanelProps = {
   caseRecord: CaseRecord;
@@ -16,6 +21,9 @@ export function MoreEvidencePanel({ caseRecord }: MoreEvidencePanelProps) {
   const [stage, setStage] = useState<MoreEvidenceFlowStage>("REQUESTED");
   const [selectedFileName, setSelectedFileName] = useState("");
   const [extraction, setExtraction] = useState<EvidenceExtraction | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const finding = caseRecord.findings[0];
   const timeline = useMemo(() => getMoreEvidenceTimeline(stage), [stage]);
@@ -23,11 +31,71 @@ export function MoreEvidencePanel({ caseRecord }: MoreEvidencePanelProps) {
     ? explainFinding(finding, caseRecord.challan, caseRecord.vehicle, extraction ?? undefined)
     : "The authority requested additional evidence before it can continue reviewing the mismatch.";
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadFlow() {
+      try {
+        const response = await fetch(`/api/cases/${caseRecord.caseNumber}/flow`, {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load case state.");
+        }
+
+        const flow = (await response.json()) as CaseFlowState;
+
+        if (!cancelled && flow.kind === "moreEvidence") {
+          setStage(flow.stage as MoreEvidenceFlowStage);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : "Unable to load case state.");
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadFlow();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [caseRecord.caseNumber]);
+
+  async function persistStage(nextStage: MoreEvidenceFlowStage) {
+    setStage(nextStage);
+    setIsSaving(true);
+    setError("");
+
+    try {
+      const response = await fetch(`/api/cases/${caseRecord.caseNumber}/flow`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ stage: nextStage })
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to update case state.");
+      }
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Unable to update case state.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     setSelectedFileName(file?.name ?? "");
     setExtraction(null);
-    setStage("REQUESTED");
+    void persistStage("REQUESTED");
   }
 
   function handleAnalyze() {
@@ -36,15 +104,15 @@ export function MoreEvidencePanel({ caseRecord }: MoreEvidencePanelProps) {
     }
 
     setExtraction(extractEvidenceForVehicle(selectedFileName, caseRecord.vehicle));
-    setStage("UPLOADED");
+    void persistStage("UPLOADED");
   }
 
   function handleContinue() {
-    setStage("RESUBMITTED");
+    void persistStage("RESUBMITTED");
   }
 
   function handleReturnToReview() {
-    setStage("BACK_IN_REVIEW");
+    void persistStage("BACK_IN_REVIEW");
   }
 
   return (
@@ -68,6 +136,9 @@ export function MoreEvidencePanel({ caseRecord }: MoreEvidencePanelProps) {
               vehicle-class mismatch in this synthetic case.
             </p>
           </div>
+          {isLoading ? <p className="mt-4 text-sm text-slate-600">Loading case state...</p> : null}
+          {isSaving ? <p className="mt-4 text-sm text-slate-600">Saving case state...</p> : null}
+          {error ? <p className="mt-4 text-sm text-rose-700">{error}</p> : null}
 
           <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
             <p className="text-sm font-semibold text-ink">Requested document</p>
