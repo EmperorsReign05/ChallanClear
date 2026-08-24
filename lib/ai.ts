@@ -43,6 +43,25 @@ export function extractEvidence(fileName: string): EvidenceExtraction {
   };
 }
 
+export function extractEvidenceForVehicle(
+  fileName: string,
+  vehicle: VehicleRecord
+): EvidenceExtraction {
+  const normalized = fileName.toLowerCase();
+
+  if (normalized.includes("rc") || normalized.includes("registration")) {
+    return {
+      documentType: "Registration Certificate",
+      vehicleNumber: vehicle.registrationNumber,
+      vehicleClass: vehicle.vehicleClass,
+      model: `${vehicle.make} ${vehicle.model}`,
+      sourceLabel: "AI extracted from uploaded RC"
+    };
+  }
+
+  return extractEvidence(fileName);
+}
+
 export function explainFinding(
   finding: Finding,
   challan: ChallanRecord,

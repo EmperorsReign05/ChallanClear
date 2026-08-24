@@ -119,6 +119,12 @@ export type HeroCaseFlowStage =
   | "UNDER_REVIEW"
   | "RESOLVED";
 
+export type MoreEvidenceFlowStage =
+  | "REQUESTED"
+  | "UPLOADED"
+  | "RESUBMITTED"
+  | "BACK_IN_REVIEW";
+
 export type CaseResolution = {
   title: string;
   summary: string;
