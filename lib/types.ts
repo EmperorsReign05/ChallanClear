@@ -122,12 +122,24 @@ export type CaseResolution = {
   summary: string;
 };
 
+export type FollowUpDraft = {
+  subject: string;
+  body: string;
+};
+
+export type EscalationOption = {
+  title: string;
+  description: string;
+  nextStep: string;
+};
+
 export type CaseRecord = {
   id: string;
   caseNumber: string;
   title: string;
   summary: string;
   state: CaseState;
+  ageInDays?: number;
   nextAction: string;
   nextActionDetail: string;
   challan: ChallanRecord;
