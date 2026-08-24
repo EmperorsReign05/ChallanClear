@@ -382,6 +382,62 @@ const seededCases: CaseRecord[] = [
       }
     ],
     evidenceStrength: "Strong"
+  },
+  {
+    id: "case-location",
+    caseNumber: "CC-44163",
+    title: "Potential location conflict",
+    summary: "Supporting evidence suggests the vehicle was elsewhere when the challan was issued.",
+    state: "FOLLOW_UP_REQUIRED",
+    ageInDays: 3,
+    nextAction: "Review location evidence",
+    nextActionDetail: "Compare the challan location with the uploaded supporting location record.",
+    challan: {
+      id: "challan-location",
+      challanNumber: "CHL-44163",
+      vehicleNumber: "KA05PQ2217",
+      vehicleClass: "Motor Car",
+      offence: "No Parking Zone",
+      amount: 900,
+      date: "2026-08-13",
+      time: "14:10",
+      location: "Jaipur, Civil Lines",
+      paymentStatus: "Not initiated",
+      authority: "Jaipur Traffic Police",
+      summary: "The citizen submitted evidence that places the vehicle in another city."
+    },
+    vehicle: {
+      id: "vehicle-location",
+      registrationNumber: "KA05PQ2217",
+      vehicleClass: "Motor Car",
+      make: "Honda",
+      model: "Amaze",
+      fuelType: "Petrol",
+      state: "Karnataka",
+      registrationStatus: "Active"
+    },
+    findings: [],
+    evidence: [
+      {
+        id: "location-record",
+        name: "Location evidence",
+        kind: "citizen_upload",
+        status: "uploaded",
+        supports: "Vehicle location at the relevant time",
+        reason: "This synthetic evidence indicates the vehicle was elsewhere when the challan was issued.",
+        extractedValue: "Recorded location = Bengaluru, Indiranagar",
+        evidenceLocation: "Bengaluru, Indiranagar"
+      },
+      {
+        id: "location-vehicle-record",
+        name: "Government vehicle record",
+        kind: "government_record",
+        status: "uploaded",
+        supports: "Vehicle registration on file",
+        reason: "The registered vehicle record identifies the vehicle tied to the case."
+      }
+    ],
+    evidenceStrength: "Partial"
   }
 ];
 

@@ -90,6 +90,7 @@ export type EvidenceItem = {
   reason: string;
   extractedValue?: string;
   evidenceVehicleNumber?: string;
+  evidenceLocation?: string;
   duplicateGroupKey?: string;
 };
 
