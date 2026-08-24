@@ -1,10 +1,11 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/badge";
+import { DormantCasePanel } from "@/components/dormant-case-panel";
 import { HeroCaseExperience } from "@/components/hero-case-experience";
 import { StatCard } from "@/components/stat-card";
 import { VerificationItem } from "@/components/verification-item";
-import { caseInbox, heroCase, heroVerification } from "@/lib/mock-data";
+import { caseInbox, cases, heroCase, heroVerification } from "@/lib/mock-data";
 import { getCaseStatePresentation } from "@/lib/case-state";
 
 const heroFinding = heroCase.findings[0];
@@ -228,6 +229,12 @@ export default function HomePage() {
       </section>
 
       <HeroCaseExperience heroCase={heroCase} />
+      <DormantCasePanel
+        cases={cases.filter(
+          (entry) =>
+            entry.state === "FOLLOW_UP_REQUIRED" || entry.state === "ESCALATION_REQUIRED"
+        )}
+      />
 
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">

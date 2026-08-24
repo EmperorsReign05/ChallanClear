@@ -168,6 +168,108 @@ const seededCases: CaseRecord[] = [
       title: "Payment reconciled",
       summary: "The synthetic authority updated the challan record after reviewing the payment receipt."
     }
+  },
+  {
+    id: "case-follow-up",
+    caseNumber: "CC-41120",
+    title: "No movement detected",
+    summary: "The case has remained under review for 7 days without a recorded update.",
+    state: "FOLLOW_UP_REQUIRED",
+    ageInDays: 7,
+    nextAction: "Generate follow-up",
+    nextActionDetail: "Send a follow-up to the reviewing authority to ask for a status update.",
+    challan: {
+      id: "challan-follow-up",
+      challanNumber: "CHL-41120",
+      vehicleNumber: "UP32FR1008",
+      vehicleClass: "Motor Car",
+      offence: "Stop line violation",
+      amount: 1000,
+      date: "2026-08-12",
+      time: "13:20",
+      location: "Lucknow, Hazratganj",
+      paymentStatus: "Not initiated",
+      authority: "Lucknow Traffic Police",
+      summary: "The case has stalled after submission."
+    },
+    vehicle: {
+      id: "vehicle-follow-up",
+      registrationNumber: "UP32FR1008",
+      vehicleClass: "Motor Car",
+      make: "Hyundai",
+      model: "Aura",
+      fuelType: "Petrol",
+      state: "Uttar Pradesh",
+      registrationStatus: "Active"
+    },
+    findings: [],
+    evidence: [
+      {
+        id: "follow-up-record",
+        name: "Government vehicle record",
+        kind: "government_record",
+        status: "uploaded",
+        supports: "Vehicle details are available for review",
+        reason: "The record is already attached to the synthetic case.",
+        extractedValue: "Vehicle class = Motor Car"
+      }
+    ],
+    evidenceStrength: "Partial"
+  },
+  {
+    id: "case-escalation",
+    caseNumber: "CC-41744",
+    title: "Case needs escalation",
+    summary: "A prior follow-up did not move the case, so escalation is now recommended.",
+    state: "ESCALATION_REQUIRED",
+    ageInDays: 14,
+    nextAction: "View escalation options",
+    nextActionDetail: "The case has remained unresolved after a follow-up. Review escalation options.",
+    challan: {
+      id: "challan-escalation",
+      challanNumber: "CHL-41744",
+      vehicleNumber: "TN10CE7712",
+      vehicleClass: "Bus",
+      offence: "Wrong Parking",
+      amount: 1800,
+      date: "2026-08-09",
+      time: "15:05",
+      location: "Chennai, T Nagar",
+      paymentStatus: "Not initiated",
+      authority: "Chennai Traffic Police",
+      summary: "The reviewing authority has not moved the case after follow-up."
+    },
+    vehicle: {
+      id: "vehicle-escalation",
+      registrationNumber: "TN10CE7712",
+      vehicleClass: "Motor Car",
+      make: "Toyota",
+      model: "Glanza",
+      fuelType: "Petrol",
+      state: "Tamil Nadu",
+      registrationStatus: "Active"
+    },
+    findings: [],
+    evidence: [
+      {
+        id: "escalation-record",
+        name: "Government vehicle record",
+        kind: "government_record",
+        status: "uploaded",
+        supports: "Vehicle details are available for review",
+        reason: "The synthetic case already contains the original supporting record.",
+        extractedValue: "Vehicle class = Motor Car"
+      },
+      {
+        id: "escalation-follow-up",
+        name: "Prior follow-up message",
+        kind: "citizen_upload",
+        status: "uploaded",
+        supports: "Citizen already requested an update",
+        reason: "This shows that the citizen already followed up on the dormant case."
+      }
+    ],
+    evidenceStrength: "Partial"
   }
 ];
 
