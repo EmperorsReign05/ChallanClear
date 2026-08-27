@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model VehicleRecord {
+  id                 String       @id @default(uuid())
+  registrationNumber String       @unique
+  vehicleClass       String
+  make               String
+  model              String
+  fuelType           String
+  state              String
+  registrationStatus String
+  cases              CaseRecord[]
+}
+
+model ChallanRecord {
+  id            String       @id @default(uuid())
+  challanNumber String       @unique
+  vehicleNumber String
+  vehicleClass  String
+  offence       String
+  amount        Float
+  date          String
+  time          String
+  location      String
+  paymentStatus String
+  authority     String
+  summary       String
+  cases         CaseRecord[]
+}
+
+model CaseRecord {
+  id               String         @id @default(uuid())
+  caseNumber       String         @unique
+  title            String
+  summary          String
+  state            String
+  ageInDays        Int?
+  nextAction       String
+  nextActionDetail String
+  evidenceStrength String
+  resolutionTitle  String?
+  resolutionSummary String?
+
+  challanId        String
+  challan          ChallanRecord  @relation(fields: [challanId], references: [id])
+
+  vehicleId        String
+  vehicle          VehicleRecord  @relation(fields: [vehicleId], references: [id])
+
+  findings         Finding[]
+  evidence         EvidenceItem[]
+  
+  // To track the current flow progression (replaces CaseFlowState mock)
+  flowKind         String?
+  flowStage        String?
+
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+model Finding {
+  id               String      @id @default(uuid())
+  type             String
+  severity         String
+  title            String
+  explanation      String
+  status           String
+  fieldLabel       String
+  fieldStatus      String
+  evidenceRequired String[] // PostgreSQL supports string arrays
+  
+  caseId           String
+  caseRecord       CaseRecord  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+}
+
+model EvidenceItem {
+  id                    String      @id @default(uuid())
+  name                  String
+  kind                  String
+  status                String
+  supports              String
+  reason                String
+  extractedValue        String?
+  evidenceVehicleNumber String?
+  evidenceLocation      String?
+  duplicateGroupKey     String?
+
+  caseId                String
+  caseRecord            CaseRecord  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+}

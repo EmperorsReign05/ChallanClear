@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-
-import { getCaseFlowState, updateCaseFlowState } from "@/lib/case-flow-store";
+import { PrismaClient } from "@prisma/client";
 import { CaseFlowStage } from "@/lib/types";
+
+const prisma = new PrismaClient();
 
 type RouteContext = {
   params: Promise<{
@@ -11,13 +12,21 @@ type RouteContext = {
 
 export async function GET(_request: NextRequest, context: RouteContext) {
   const { caseNumber } = await context.params;
-  const flow = getCaseFlowState(caseNumber);
+  const dbCase = await prisma.caseRecord.findUnique({
+    where: { caseNumber },
+    select: { caseNumber: true, flowKind: true, flowStage: true, updatedAt: true }
+  });
 
-  if (!flow) {
+  if (!dbCase || !dbCase.flowKind || !dbCase.flowStage) {
     return NextResponse.json({ error: "Case flow not found." }, { status: 404 });
   }
 
-  return NextResponse.json(flow);
+  return NextResponse.json({
+    caseNumber: dbCase.caseNumber,
+    kind: dbCase.flowKind,
+    stage: dbCase.flowStage,
+    updatedAt: dbCase.updatedAt.toISOString(),
+  });
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {
@@ -28,11 +37,20 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Stage is required." }, { status: 400 });
   }
 
-  const flow = updateCaseFlowState(caseNumber, body.stage);
+  try {
+    const updatedCase = await prisma.caseRecord.update({
+      where: { caseNumber },
+      data: { flowStage: body.stage },
+      select: { caseNumber: true, flowKind: true, flowStage: true, updatedAt: true }
+    });
 
-  if (!flow) {
-    return NextResponse.json({ error: "Case flow not found." }, { status: 404 });
+    return NextResponse.json({
+      caseNumber: updatedCase.caseNumber,
+      kind: updatedCase.flowKind,
+      stage: updatedCase.flowStage,
+      updatedAt: updatedCase.updatedAt.toISOString(),
+    });
+  } catch (error) {
+    return NextResponse.json({ error: "Case flow not found or could not be updated." }, { status: 404 });
   }
-
-  return NextResponse.json(flow);
 }
