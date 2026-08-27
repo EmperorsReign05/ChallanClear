@@ -1,41 +1,73 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+import { defaultCaseFlows } from "@/lib/case-flow-defaults";
 import { CaseFlowState } from "@/lib/types";
 
-const initialFlowState: Record<string, CaseFlowState> = {
-  "CC-28491": {
-    caseNumber: "CC-28491",
-    kind: "hero",
-    stage: "BUILDING",
-    updatedAt: "2026-08-24T10:00:00+05:30"
-  },
-  "CC-39102": {
-    caseNumber: "CC-39102",
-    kind: "moreEvidence",
-    stage: "REQUESTED",
-    updatedAt: "2026-08-24T10:05:00+05:30"
+const dataDirectory = path.join(process.cwd(), "data");
+const flowFilePath = path.join(dataDirectory, "case-flows.json");
+
+async function ensureFlowFile() {
+  await mkdir(dataDirectory, { recursive: true });
+
+  try {
+    await readFile(flowFilePath, "utf8");
+  } catch {
+    await writeFile(flowFilePath, JSON.stringify(defaultCaseFlows, null, 2), "utf8");
   }
-};
-
-const flowStore = new Map<string, CaseFlowState>(
-  Object.values(initialFlowState).map((entry) => [entry.caseNumber, entry])
-);
-
-export function getCaseFlowState(caseNumber: string) {
-  return flowStore.get(caseNumber) ?? null;
 }
 
-export function updateCaseFlowState(caseNumber: string, stage: CaseFlowState["stage"]) {
-  const current = flowStore.get(caseNumber);
+async function readFlows() {
+  await ensureFlowFile();
+  const raw = await readFile(flowFilePath, "utf8");
+  return JSON.parse(raw) as CaseFlowState[];
+}
 
-  if (!current) {
+async function writeFlows(flows: CaseFlowState[]) {
+  await writeFile(flowFilePath, JSON.stringify(flows, null, 2), "utf8");
+}
+
+export async function ensureDefaultCaseFlows() {
+  const existingFlows = await readFlows();
+  const merged = [...existingFlows];
+
+  for (const defaultFlow of defaultCaseFlows) {
+    if (!merged.some((entry) => entry.caseNumber === defaultFlow.caseNumber)) {
+      merged.push(defaultFlow);
+    }
+  }
+
+  if (merged.length !== existingFlows.length) {
+    await writeFlows(merged);
+  }
+}
+
+export async function getCaseFlowState(caseNumber: string) {
+  await ensureDefaultCaseFlows();
+  const flows = await readFlows();
+  return flows.find((entry) => entry.caseNumber === caseNumber) ?? null;
+}
+
+export async function updateCaseFlowState(
+  caseNumber: string,
+  stage: CaseFlowState["stage"]
+) {
+  await ensureDefaultCaseFlows();
+  const flows = await readFlows();
+  const index = flows.findIndex((entry) => entry.caseNumber === caseNumber);
+
+  if (index === -1) {
     return null;
   }
 
   const next: CaseFlowState = {
-    ...current,
+    ...flows[index],
     stage,
-    updatedAt: "2026-08-24T10:15:00+05:30"
+    updatedAt: new Date().toISOString()
   };
 
-  flowStore.set(caseNumber, next);
+  flows[index] = next;
+  await writeFlows(flows);
+
   return next;
 }
