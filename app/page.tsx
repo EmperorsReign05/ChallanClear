@@ -1,17 +1,9 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/badge";
-import { DormantCasePanel } from "@/components/dormant-case-panel";
-import { HeroCaseExperience } from "@/components/hero-case-experience";
-import { MoreEvidencePanel } from "@/components/more-evidence-panel";
-import { WrongVehiclePanel } from "@/components/wrong-vehicle-panel";
-import { LocationConflictPanel } from "@/components/location-conflict-panel";
 import { StatCard } from "@/components/stat-card";
-import { VerificationItem } from "@/components/verification-item";
-import { caseInbox, cases, heroCase, heroVerification } from "@/lib/mock-data";
+import { caseInbox, heroCase } from "@/lib/mock-data";
 import { getCaseStatePresentation } from "@/lib/case-state";
-
-const heroFinding = heroCase.findings[0];
 
 export default function HomePage() {
   return (
@@ -65,7 +57,7 @@ export default function HomePage() {
             </div>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
-                href="#hero-case"
+                href="/cases/CC-28491"
                 className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-950"
               >
                 Check my challan
@@ -123,130 +115,7 @@ export default function HomePage() {
         </aside>
       </section>
 
-      <section id="hero-case" className="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-          <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium text-slate-600">Hero case</p>
-                <h2 className="mt-1 text-2xl font-semibold text-ink">{heroCase.caseNumber}</h2>
-                <p className="mt-1 text-sm text-slate-600">{heroCase.title}</p>
-              </div>
-              <Badge tone="danger">Potential mismatch detected</Badge>
-            </div>
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl bg-surface p-4">
-                <p className="text-sm font-medium text-slate-600">Challan</p>
-                <dl className="mt-3 space-y-2 text-sm text-slate-700">
-                  <div className="flex justify-between gap-3">
-                    <dt>Vehicle number</dt>
-                    <dd className="font-semibold text-ink">{heroCase.challan.vehicleNumber}</dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt>Vehicle class</dt>
-                    <dd className="font-semibold text-rose-700">{heroCase.challan.vehicleClass}</dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt>Offence</dt>
-                    <dd className="font-semibold text-ink">{heroCase.challan.offence}</dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt>Amount</dt>
-                    <dd className="font-semibold text-ink">Rs {heroCase.challan.amount}</dd>
-                  </div>
-                </dl>
-              </div>
-              <div className="rounded-2xl bg-mist p-4">
-                <p className="text-sm font-medium text-slate-600">Vehicle record</p>
-                <dl className="mt-3 space-y-2 text-sm text-slate-700">
-                  <div className="flex justify-between gap-3">
-                    <dt>Registration</dt>
-                    <dd className="font-semibold text-ink">
-                      {heroCase.vehicle.registrationNumber}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt>Vehicle class</dt>
-                    <dd className="font-semibold text-emerald-700">
-                      {heroCase.vehicle.vehicleClass}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt>Model</dt>
-                    <dd className="font-semibold text-ink">
-                      {heroCase.vehicle.make} {heroCase.vehicle.model}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt>Status</dt>
-                    <dd className="font-semibold text-ink">
-                      {heroCase.vehicle.registrationStatus}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-              <p className="text-sm font-semibold">1 issue needs your attention</p>
-              <p className="mt-2 text-sm leading-6">{heroFinding?.explanation}</p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Link
-                  href="#build-case"
-                  className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white"
-                >
-                  Build my case
-                </Link>
-                <button className="inline-flex min-h-11 items-center justify-center rounded-2xl border border-line px-4 py-2 text-sm font-semibold text-ink">
-                  Proceed to payment
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium text-slate-600">Challan check</p>
-                <h2 className="mt-1 text-2xl font-semibold text-ink">
-                  Explicit findings, not a score
-                </h2>
-              </div>
-              <Badge tone="warning">Review dispute options</Badge>
-            </div>
-            <ul className="mt-6 space-y-3">
-              {heroVerification.map((item) => (
-                <VerificationItem key={item.label} item={item} />
-              ))}
-            </ul>
-            <div className="mt-6 rounded-2xl bg-slate-900 p-4 text-white">
-              <p className="text-sm font-semibold">What this means</p>
-              <p className="mt-2 text-sm leading-6 text-slate-200">
-                ChallanClear checks for concrete inconsistencies and helps you decide what
-                evidence could support the issue. It does not make a legal determination.
-              </p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <HeroCaseExperience heroCase={heroCase} />
-      <MoreEvidencePanel
-        caseRecord={cases.find((entry) => entry.caseNumber === "CC-39102") ?? cases[1]}
-      />
-      <WrongVehiclePanel
-        caseRecord={cases.find((entry) => entry.caseNumber === "CC-42881") ?? cases[5]}
-      />
-      <LocationConflictPanel
-        caseRecord={cases.find((entry) => entry.caseNumber === "CC-44163") ?? cases[7]}
-      />
-      <DormantCasePanel
-        cases={cases.filter(
-          (entry) =>
-            entry.state === "FOLLOW_UP_REQUIRED" || entry.state === "ESCALATION_REQUIRED"
-        )}
-      />
 
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
@@ -271,9 +140,10 @@ export default function HomePage() {
                 {caseInbox.needsAttention.map((entry) => {
                   const state = getCaseStatePresentation(entry.state);
                   return (
-                    <article
+                    <Link
                       key={entry.id}
-                      className="rounded-2xl border border-line bg-surface p-4"
+                      href={`/cases/${entry.caseNumber}`}
+                      className="block rounded-2xl border border-line bg-surface p-4 transition hover:border-blue-200"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -283,7 +153,7 @@ export default function HomePage() {
                         <Badge tone={state.badgeTone}>{state.label}</Badge>
                       </div>
                       <p className="mt-3 text-sm text-slate-700">{entry.nextActionDetail}</p>
-                    </article>
+                    </Link>
                   );
                 })}
               </div>
@@ -295,9 +165,10 @@ export default function HomePage() {
                 {caseInbox.inProgress.map((entry) => {
                   const state = getCaseStatePresentation(entry.state);
                   return (
-                    <article
+                    <Link
                       key={entry.id}
-                      className="rounded-2xl border border-line bg-surface p-4"
+                      href={`/cases/${entry.caseNumber}`}
+                      className="block rounded-2xl border border-line bg-surface p-4 transition hover:border-blue-200"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -326,7 +197,7 @@ export default function HomePage() {
                           {entry.nextActionDetail}
                         </p>
                       </div>
-                    </article>
+                    </Link>
                   );
                 })}
               </div>
@@ -338,9 +209,10 @@ export default function HomePage() {
                 {caseInbox.resolved.map((entry) => {
                   const state = getCaseStatePresentation(entry.state);
                   return (
-                    <article
+                    <Link
                       key={entry.id}
-                      className="rounded-2xl border border-line bg-surface p-4"
+                      href={`/cases/${entry.caseNumber}`}
+                      className="block rounded-2xl border border-line bg-surface p-4 transition hover:border-blue-200"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -352,7 +224,7 @@ export default function HomePage() {
                       <p className="mt-3 text-sm text-slate-700">
                         {entry.resolution?.summary ?? entry.nextActionDetail}
                       </p>
-                    </article>
+                    </Link>
                   );
                 })}
               </div>
