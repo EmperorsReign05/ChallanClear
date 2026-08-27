@@ -126,9 +126,21 @@ export type MoreEvidenceFlowStage =
   | "RESUBMITTED"
   | "BACK_IN_REVIEW";
 
-export type CaseFlowKind = "hero" | "moreEvidence";
+export type WrongVehicleFlowStage =
+  | "REVIEW_REQUIRED"
+  | "EVIDENCE_UPLOADED"
+  | "SUBMITTED"
+  | "RESOLVED";
 
-export type CaseFlowStage = HeroCaseFlowStage | MoreEvidenceFlowStage;
+export type LocationConflictFlowStage =
+  | "REVIEW_REQUIRED"
+  | "EVIDENCE_UPLOADED"
+  | "SUBMITTED"
+  | "RESOLVED";
+
+export type CaseFlowKind = "hero" | "moreEvidence" | "wrongVehicle" | "locationConflict";
+
+export type CaseFlowStage = HeroCaseFlowStage | MoreEvidenceFlowStage | WrongVehicleFlowStage | LocationConflictFlowStage;
 
 export type CaseFlowState = {
   caseNumber: string;
