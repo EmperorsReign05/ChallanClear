@@ -223,7 +223,7 @@ export function LocationConflictPanel({ caseRecord }: LocationConflictPanelProps
                 Location conflict flow
               </h2>
             </div>
-            <Badge tone={stage === "RESOLVED" ? "success" : stage === "SUBMITTED" ? "info" : "warning"}>
+            <Badge tone={stage === "RESOLVED" ? "success" : stage === "SUBMITTED" ? "neutral" : "warning"}>
               {stage === "RESOLVED" ? "Resolved" : stage === "SUBMITTED" ? "Under review" : "Needs action"}
             </Badge>
           </div>
