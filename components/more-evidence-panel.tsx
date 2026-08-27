@@ -4,7 +4,8 @@ import { ChangeEvent, useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/components/badge";
 import { Timeline } from "@/components/timeline";
-import { explainFinding, extractEvidenceForVehicle } from "@/lib/ai";
+import { explainFinding } from "@/lib/ai";
+import { extractEvidence } from "@/app/actions/ai";
 import { getMoreEvidenceTimeline } from "@/lib/more-evidence-flow";
 import {
   CaseFlowState,
@@ -22,7 +23,9 @@ export function MoreEvidencePanel({ caseRecord }: MoreEvidencePanelProps) {
   const [selectedFileName, setSelectedFileName] = useState("");
   const [extraction, setExtraction] = useState<EvidenceExtraction | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [fileObject, setFileObject] = useState<File | null>(null);
   const [error, setError] = useState("");
 
   const finding = caseRecord.findings[0];
@@ -93,18 +96,32 @@ export function MoreEvidencePanel({ caseRecord }: MoreEvidencePanelProps) {
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    setFileObject(file ?? null);
     setSelectedFileName(file?.name ?? "");
     setExtraction(null);
     void persistStage("REQUESTED");
   }
 
-  function handleAnalyze() {
-    if (!selectedFileName) {
+  async function handleAnalyze() {
+    if (!selectedFileName || !fileObject) {
       return;
     }
 
-    setExtraction(extractEvidenceForVehicle(selectedFileName, caseRecord.vehicle));
-    void persistStage("UPLOADED");
+    setIsAnalyzing(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", fileObject);
+      await fetch("/api/upload", { method: "POST", body: formData });
+
+      const extracted = await extractEvidence(selectedFileName, caseRecord.vehicle);
+      setExtraction(extracted);
+      void persistStage("UPLOADED");
+    } catch (err) {
+      console.error(err);
+      setError("Failed to analyze document.");
+    } finally {
+      setIsAnalyzing(false);
+    }
   }
 
   function handleContinue() {
@@ -159,10 +176,10 @@ export function MoreEvidencePanel({ caseRecord }: MoreEvidencePanelProps) {
               <button
                 type="button"
                 onClick={handleAnalyze}
-                disabled={!selectedFileName}
+                disabled={!selectedFileName || isAnalyzing}
                 className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
               >
-                Analyze RC with AI
+                {isAnalyzing ? "Analyzing..." : "Analyze RC with AI"}
               </button>
               <p className="text-sm text-slate-600">
                 {selectedFileName ? `Selected: ${selectedFileName}` : "No file selected yet."}

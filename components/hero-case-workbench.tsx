@@ -3,7 +3,8 @@
 import { ChangeEvent, useMemo, useState } from "react";
 
 import { Badge } from "@/components/badge";
-import { draftDispute, explainFinding, extractEvidence, interpretCitizenDescription } from "@/lib/ai";
+import { explainFinding, interpretCitizenDescription } from "@/lib/ai";
+import { extractEvidence, draftDispute } from "@/app/actions/ai";
 import { CaseRecord, DraftDispute, EvidenceExtraction, HeroCaseFlowStage } from "@/lib/types";
 
 type HeroCaseWorkbenchProps = {
@@ -24,6 +25,9 @@ export function HeroCaseWorkbench({
     "My car is listed as a bus and this challan looks incorrect."
   );
   const [dispute, setDispute] = useState<DraftDispute | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isDrafting, setIsDrafting] = useState(false);
+  const [fileObject, setFileObject] = useState<File | null>(null);
 
   const issueSuggestions = useMemo(
     () => interpretCitizenDescription(citizenDescription),
@@ -40,35 +44,60 @@ export function HeroCaseWorkbench({
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    setFileObject(file ?? null);
     setSelectedFileName(file?.name ?? "");
     setExtraction(null);
     setDispute(null);
   }
 
-  function handleAnalyzeDocument() {
-    if (!selectedFileName) {
+  async function handleAnalyzeDocument() {
+    if (!selectedFileName || !fileObject) {
       return;
     }
 
-    setExtraction(extractEvidence(selectedFileName));
-    onStageChange("REVIEW");
+    setIsAnalyzing(true);
+    try {
+      // 1. Upload file
+      const formData = new FormData();
+      formData.append("file", fileObject);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      
+      // 2. Extract evidence using AI action
+      const extracted = await extractEvidence(selectedFileName, heroCase.vehicle);
+      setExtraction(extracted);
+      onStageChange("REVIEW");
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsAnalyzing(false);
+    }
   }
 
-  function handleGenerateDraft() {
+  async function handleGenerateDraft() {
     if (!finding) {
       return;
     }
 
-    setDispute(
-      draftDispute(
+    setIsDrafting(true);
+    try {
+      const draft = await draftDispute(
         citizenDescription,
         finding,
         heroCase.challan,
         heroCase.vehicle,
         extraction ?? undefined
-      )
-    );
-    onStageChange("REVIEW");
+      );
+      setDispute(draft);
+      onStageChange("REVIEW");
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsDrafting(false);
+    }
   }
 
   return (
@@ -152,10 +181,10 @@ export function HeroCaseWorkbench({
           <button
             type="button"
             onClick={handleAnalyzeDocument}
-            disabled={!selectedFileName}
+            disabled={!selectedFileName || isAnalyzing}
             className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            Analyze with AI
+            {isAnalyzing ? "Analyzing..." : "Analyze with AI"}
           </button>
           <p className="text-sm text-slate-600">
             {selectedFileName ? `Selected: ${selectedFileName}` : "No file selected yet."}
@@ -254,9 +283,10 @@ export function HeroCaseWorkbench({
           <button
             type="button"
             onClick={handleGenerateDraft}
-            className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-slate-900"
+            disabled={isDrafting}
+            className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-slate-900 disabled:opacity-50"
           >
-            Generate draft
+            {isDrafting ? "Drafting..." : "Generate draft"}
           </button>
         </div>
       </div>
