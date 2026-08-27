@@ -14,3 +14,9 @@ pnpm-debug.log*
 dist
 context.md
 Plan.md
+
+# Application data & generated files
+/data/*.json
+/generated/
+/prisma/*.db
+/prisma/*.db-journal
