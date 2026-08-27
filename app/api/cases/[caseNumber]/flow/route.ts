@@ -37,10 +37,18 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Stage is required." }, { status: 400 });
   }
 
+  const dataToUpdate: any = { flowStage: body.stage };
+  
+  if (body.stage === "RESOLVED") {
+    dataToUpdate.state = "RESOLVED";
+  } else if (body.stage === "SUBMITTED") {
+    dataToUpdate.state = "UNDER_REVIEW";
+  }
+
   try {
     const updatedCase = await prisma.caseRecord.update({
       where: { caseNumber },
-      data: { flowStage: body.stage },
+      data: dataToUpdate,
       select: { caseNumber: true, flowKind: true, flowStage: true, updatedAt: true }
     });
 

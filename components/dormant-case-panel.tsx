@@ -3,18 +3,38 @@
 import { Badge } from "@/components/badge";
 import { generateFollowUp, getEscalationOptions } from "@/lib/case-support";
 import { CaseRecord } from "@/lib/types";
+import { sendFollowUp, escalateCase } from "@/app/actions/support";
+import { useState } from "react";
 
 type DormantCasePanelProps = {
   caseRecord: CaseRecord;
 };
 
 export function DormantCasePanel({ caseRecord }: DormantCasePanelProps) {
+  const [isSending, setIsSending] = useState(false);
+  const [successMsg, setSuccessMsg] = useState("");
+
   const followUpDraft =
     caseRecord.state === "FOLLOW_UP_REQUIRED" ? generateFollowUp(caseRecord) : null;
   const escalationOptions =
     caseRecord.state === "ESCALATION_REQUIRED"
       ? getEscalationOptions(caseRecord)
       : [];
+
+  async function handleSendFollowUp() {
+    if (!followUpDraft) return;
+    setIsSending(true);
+    const res = await sendFollowUp(caseRecord.caseNumber, followUpDraft);
+    setIsSending(false);
+    if (res.success) setSuccessMsg("Follow-up sent successfully! Returning to review.");
+  }
+
+  async function handleEscalate(optionTitle: string) {
+    setIsSending(true);
+    const res = await escalateCase(caseRecord.caseNumber, optionTitle);
+    setIsSending(false);
+    if (res.success) setSuccessMsg("Case escalated successfully.");
+  }
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
@@ -57,6 +77,16 @@ export function DormantCasePanel({ caseRecord }: DormantCasePanelProps) {
             </div>
             <p className="mt-4 text-sm font-medium text-slate-700">{followUpDraft.subject}</p>
             <p className="mt-3 text-sm leading-6 text-slate-700">{followUpDraft.body}</p>
+            <div className="mt-4 flex justify-end">
+              <button
+                onClick={handleSendFollowUp}
+                disabled={isSending}
+                className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                {isSending ? "Sending..." : "Send follow-up"}
+              </button>
+            </div>
+            {successMsg && <p className="mt-3 text-sm text-emerald-600">{successMsg}</p>}
           </div>
         ) : null}
 
@@ -72,11 +102,21 @@ export function DormantCasePanel({ caseRecord }: DormantCasePanelProps) {
               <article key={option.title} className="rounded-2xl border border-line p-4">
                 <p className="font-semibold text-ink">{option.title}</p>
                 <p className="mt-2 text-sm leading-6 text-slate-700">{option.description}</p>
-                <p className="mt-2 text-sm text-slate-700">
-                  <span className="font-semibold">Next step:</span> {option.nextStep}
-                </p>
+                <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <p className="text-sm text-slate-700">
+                    <span className="font-semibold">Next step:</span> {option.nextStep}
+                  </p>
+                  <button
+                    onClick={() => handleEscalate(option.title)}
+                    disabled={isSending}
+                    className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    Select this option
+                  </button>
+                </div>
               </article>
             ))}
+            {successMsg && <p className="mt-3 text-sm text-emerald-600">{successMsg}</p>}
           </div>
         ) : null}
       </article>
