@@ -2,10 +2,14 @@ import Link from "next/link";
 
 import { Badge } from "@/components/badge";
 import { StatCard } from "@/components/stat-card";
-import { caseInbox, heroCase } from "@/lib/mock-data";
-import { getCaseStatePresentation } from "@/lib/case-state";
+import { fetchAllCases } from "@/lib/db";
+import { groupCasesByAttention, getCaseStatePresentation } from "@/lib/case-state";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const cases = await fetchAllCases();
+  const caseInbox = groupCasesByAttention(cases);
+  const heroCase = cases.find(c => c.caseNumber === "CC-28491") || cases[0];
+
   return (
     <main className="pb-16">
       <section className="border-b border-line bg-white/80 backdrop-blur">

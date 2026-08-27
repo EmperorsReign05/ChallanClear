@@ -8,7 +8,8 @@ import { MoreEvidencePanel } from "@/components/more-evidence-panel";
 import { WrongVehiclePanel } from "@/components/wrong-vehicle-panel";
 import { LocationConflictPanel } from "@/components/location-conflict-panel";
 import { VerificationItem as VerificationItemComponent } from "@/components/verification-item";
-import { cases, heroVerification } from "@/lib/mock-data";
+import { heroVerification } from "@/lib/mock-data";
+import { fetchCase } from "@/lib/db";
 
 type CasePageProps = {
   params: Promise<{
@@ -18,7 +19,7 @@ type CasePageProps = {
 
 export default async function CasePage({ params }: CasePageProps) {
   const { caseNumber } = await params;
-  const caseRecord = cases.find((c) => c.caseNumber === caseNumber);
+  const caseRecord = await fetchCase(caseNumber);
 
   if (!caseRecord) {
     notFound();
