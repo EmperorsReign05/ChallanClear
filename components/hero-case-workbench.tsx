@@ -104,7 +104,7 @@ export function HeroCaseWorkbench({
     <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-slate-600">Let's prepare your grievance</p>
+          <p className="text-sm font-medium text-slate-600">Let&apos;s prepare your grievance</p>
           <h2 className="mt-1 text-2xl font-semibold text-ink">
             Evidence should support a claim
           </h2>

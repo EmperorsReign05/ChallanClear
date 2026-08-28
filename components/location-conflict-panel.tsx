@@ -138,7 +138,7 @@ export function LocationConflictPanel({ caseRecord }: LocationConflictPanelProps
           <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
             <p className="text-sm font-semibold text-ink">Provide proof of location</p>
             <p className="mt-2 text-sm leading-6 text-slate-700">
-              Upload a toll receipt, GPS log, parking ticket, or FASTag statement from {caseRecord.challan.date} showing your vehicle's alternative location.
+              Upload a toll receipt, GPS log, parking ticket, or FASTag statement from {caseRecord.challan.date} showing your vehicle&apos;s alternative location.
             </p>
             <label className="mt-4 block">
               <span className="mb-2 block text-sm font-medium text-slate-700">Choose document</span>
