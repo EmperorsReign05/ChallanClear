@@ -104,7 +104,7 @@ export function HeroCaseWorkbench({
     <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-slate-600">Let&apos;s build your case</p>
+          <p className="text-sm font-medium text-slate-600">Build your grievance</p>
           <h2 className="mt-1 text-2xl font-semibold text-ink">
             Evidence should support a claim
           </h2>
@@ -275,9 +275,9 @@ export function HeroCaseWorkbench({
       <div className="mt-6 rounded-2xl border border-line bg-slate-900 p-4 text-white">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold">Generate structured dispute</p>
+            <p className="text-sm font-semibold">Generate structured grievance</p>
             <p className="mt-1 text-sm text-slate-300">
-              AI uses the detected finding, your description, and uploaded evidence.
+              The application structures the facts. AI helps draft the requested action.
             </p>
           </div>
           <button
@@ -295,38 +295,78 @@ export function HeroCaseWorkbench({
         <div className="mt-6 rounded-2xl border border-line p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-ink">Your dispute is ready</p>
+              <p className="text-sm font-semibold text-ink">Your grievance draft is ready</p>
               <p className="mt-1 text-sm text-slate-600">
-                Review and edit the draft before submission.
+                Review and edit the structured fields before submission.
               </p>
             </div>
             <Badge tone="success">Citizen review required</Badge>
           </div>
+          
           <label className="mt-4 block text-sm">
-            <span className="mb-1 block font-medium text-slate-700">Subject</span>
+            <span className="mb-1 block font-medium text-slate-700">Issue</span>
             <input
-              value={dispute.subject}
+              value={dispute.issue}
               onChange={(event) =>
                 setDispute((current) =>
-                  current ? { ...current, subject: event.target.value } : current
+                  current ? { ...current, issue: event.target.value } : current
                 )
               }
               className="w-full rounded-xl border border-line px-3 py-2 text-ink"
             />
           </label>
           <label className="mt-4 block text-sm">
-            <span className="mb-1 block font-medium text-slate-700">Draft</span>
+            <span className="mb-1 block font-medium text-slate-700">What happened</span>
             <textarea
-              value={dispute.body}
+              value={dispute.whatHappened}
               onChange={(event) =>
                 setDispute((current) =>
-                  current ? { ...current, body: event.target.value } : current
+                  current ? { ...current, whatHappened: event.target.value } : current
                 )
               }
-              rows={7}
+              rows={2}
               className="w-full rounded-xl border border-line px-3 py-2 text-ink"
             />
           </label>
+          <label className="mt-4 block text-sm">
+            <span className="mb-1 block font-medium text-slate-700">What the records show</span>
+            <textarea
+              value={dispute.whatRecordsShow}
+              onChange={(event) =>
+                setDispute((current) =>
+                  current ? { ...current, whatRecordsShow: event.target.value } : current
+                )
+              }
+              rows={2}
+              className="w-full rounded-xl border border-line px-3 py-2 text-ink"
+            />
+          </label>
+          <label className="mt-4 block text-sm">
+            <span className="mb-1 block font-medium text-slate-700">Evidence attached</span>
+            <input
+              value={dispute.evidenceAttached}
+              onChange={(event) =>
+                setDispute((current) =>
+                  current ? { ...current, evidenceAttached: event.target.value } : current
+                )
+              }
+              className="w-full rounded-xl border border-line px-3 py-2 text-ink"
+            />
+          </label>
+          <label className="mt-4 block text-sm">
+            <span className="mb-1 block font-medium text-slate-700">Requested action</span>
+            <textarea
+              value={dispute.requestedAction}
+              onChange={(event) =>
+                setDispute((current) =>
+                  current ? { ...current, requestedAction: event.target.value } : current
+                )
+              }
+              rows={3}
+              className="w-full rounded-xl border border-line px-3 py-2 text-ink"
+            />
+          </label>
+
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-600">
               Review the wording carefully before sending it into the case timeline.

@@ -1,6 +1,6 @@
 import { HeroCaseFlowStage, TimelineEvent } from "@/lib/types";
 
-export function getHeroTimeline(stage: HeroCaseFlowStage): TimelineEvent[] {
+export function getHeroTimeline(stage: HeroCaseFlowStage, updatedAt: string): TimelineEvent[] {
   const submittedState = stage === "BUILDING" || stage === "REVIEW" ? "upcoming" : "complete";
   const evidenceState =
     stage === "BUILDING"
@@ -18,7 +18,7 @@ export function getHeroTimeline(stage: HeroCaseFlowStage): TimelineEvent[] {
   return [
     {
       label: "Submitted",
-      timestamp: submittedState === "upcoming" ? "Pending" : "23 Aug 2026, 11:42 AM",
+      timestamp: submittedState === "upcoming" ? "Pending" : "Completed",
       description: "Your case was submitted to the prototype authority workflow.",
       meaning: "The authority has received your structured dispute and attached evidence.",
       action:
@@ -33,9 +33,9 @@ export function getHeroTimeline(stage: HeroCaseFlowStage): TimelineEvent[] {
         evidenceState === "upcoming"
           ? "Pending"
           : evidenceState === "current"
-            ? "Ready now"
-            : "23 Aug 2026, 11:43 AM",
-      description: "The RC and challan image were attached to the case.",
+            ? updatedAt
+            : "Completed",
+      description: "Supporting evidence was attached to the case.",
       meaning: "The authority can compare the uploaded evidence with the challan details.",
       action:
         evidenceState === "current"
@@ -47,7 +47,7 @@ export function getHeroTimeline(stage: HeroCaseFlowStage): TimelineEvent[] {
     },
     {
       label: "Forwarded for review",
-      timestamp: forwardedState === "upcoming" ? "Pending" : "23 Aug 2026, 11:44 AM",
+      timestamp: forwardedState === "upcoming" ? "Pending" : "Completed",
       description: "The case was routed to the issuing authority for review.",
       meaning: "The responsible authority now has the evidence and reported discrepancy.",
       action:
@@ -60,9 +60,9 @@ export function getHeroTimeline(stage: HeroCaseFlowStage): TimelineEvent[] {
       label: "Authority review",
       timestamp:
         authorityState === "current"
-          ? "In progress"
+          ? updatedAt
           : authorityState === "complete"
-            ? "23 Aug 2026, 11:48 AM"
+            ? "Completed"
             : "Pending",
       description:
         authorityState === "complete"
@@ -82,7 +82,7 @@ export function getHeroTimeline(stage: HeroCaseFlowStage): TimelineEvent[] {
     },
     {
       label: "Decision",
-      timestamp: decisionState === "complete" ? "23 Aug 2026, 11:52 AM" : "Pending",
+      timestamp: decisionState === "complete" ? updatedAt : "Pending",
       description:
         decisionState === "complete"
           ? "The synthetic authority corrected the vehicle classification and closed the case."

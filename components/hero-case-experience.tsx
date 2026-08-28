@@ -29,10 +29,11 @@ function getStageLabel(stage: HeroCaseFlowStage) {
 
 export function HeroCaseExperience({ heroCase }: HeroCaseExperienceProps) {
   const [stage, setStage] = useState<HeroCaseFlowStage>("BUILDING");
+  const [updatedAt, setUpdatedAt] = useState<string>("Not available");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
-  const timeline = useMemo(() => getHeroTimeline(stage), [stage]);
+  const timeline = useMemo(() => getHeroTimeline(stage, updatedAt), [stage, updatedAt]);
   const stageMeta = getStageLabel(stage);
 
   useEffect(() => {
@@ -52,6 +53,7 @@ export function HeroCaseExperience({ heroCase }: HeroCaseExperienceProps) {
 
         if (!cancelled && flow.kind === "hero") {
           setStage(flow.stage as HeroCaseFlowStage);
+          setUpdatedAt(new Date(flow.updatedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }));
         }
       } catch (loadError) {
         if (!cancelled) {
@@ -88,6 +90,8 @@ export function HeroCaseExperience({ heroCase }: HeroCaseExperienceProps) {
       if (!response.ok) {
         throw new Error("Unable to update case state.");
       }
+      const data = await response.json();
+      setUpdatedAt(new Date(data.updatedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }));
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "Unable to update case state.");
     } finally {
