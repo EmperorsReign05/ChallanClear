@@ -109,8 +109,11 @@ export type EvidenceExtraction = {
 };
 
 export type DraftDispute = {
-  subject: string;
-  body: string;
+  issue: string;
+  whatHappened: string;
+  whatRecordsShow: string;
+  evidenceAttached: string;
+  requestedAction: string;
 };
 
 export type HeroCaseFlowStage =
@@ -155,8 +158,7 @@ export type CaseResolution = {
 };
 
 export type FollowUpDraft = {
-  subject: string;
-  body: string;
+  message: string;
 };
 
 export type EscalationOption = {

@@ -99,8 +99,11 @@ export function draftDispute(
     : "";
 
   return {
-    subject: `Review request for ${challan.challanNumber}`,
-    body: `The vehicle associated with challan ${challan.challanNumber} appears to have been incorrectly classified. The challan identifies the vehicle as ${challan.vehicleClass}, whereas the vehicle record identifies it as ${vehicle.vehicleClass}.${extractionSentence} Supporting records are attached for verification.${userContext} I request that the vehicle classification and challan details be reviewed.`
+    issue: finding.title,
+    whatHappened: `The citizen reported: "${citizenDescription.trim()}". The vehicle is classified as ${challan.vehicleClass} on the challan.`,
+    whatRecordsShow: `The vehicle record shows it as ${vehicle.vehicleClass}.`,
+    evidenceAttached: extraction?.documentType || "None",
+    requestedAction: "Please review the attached evidence and update the challan accordingly."
   };
 }
 

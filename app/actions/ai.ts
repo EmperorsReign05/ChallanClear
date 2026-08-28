@@ -5,7 +5,9 @@ import {
   ChallanRecord,
   DraftDispute,
   EvidenceExtraction,
+  FollowUpDraft,
   Finding,
+  CaseRecord,
   VehicleRecord,
 } from "@/lib/types";
 
@@ -74,11 +76,9 @@ export async function draftDispute(
   const prompt = `
 You are an AI assistant helping a citizen draft a formal dispute for an eChallan.
 Here are the details:
-- Challan Number: ${challan.challanNumber}
 - Offence: ${challan.offence}
 - Vehicle on Challan: ${challan.vehicleNumber} (${challan.vehicleClass})
 - Vehicle on Record: ${vehicle.registrationNumber} (${vehicle.vehicleClass})
-- Detected Finding: ${finding.title} - ${finding.explanation}
 - Citizen's Own Description: "${citizenDescription}"
 ${
   extraction
@@ -88,14 +88,16 @@ ${
     : ""
 }
 
-Draft a clear, polite, and formal dispute to the traffic authority requesting a review of this challan.
+Based on this, draft ONLY a concise, formal 'requested action' paragraph (1-2 sentences) to conclude the grievance. 
+Example: "Please review the vehicle classification and reassess this challan accordingly."
 
 Respond ONLY with a valid JSON object matching this schema:
 {
-  "subject": string,
-  "body": string
+  "requestedAction": string
 }
 `;
+
+  let requestedAction = "Please review the attached evidence and update the challan record accordingly.";
 
   try {
     const completion = await client.chat.completions.create({
@@ -111,14 +113,69 @@ Respond ONLY with a valid JSON object matching this schema:
     });
 
     const result = completion.choices[0]?.message?.content;
-    if (!result) throw new Error("No response from Groq");
-
-    return JSON.parse(result) as DraftDispute;
+    if (result) {
+      const parsed = JSON.parse(result);
+      if (parsed.requestedAction) {
+        requestedAction = parsed.requestedAction;
+      }
+    }
   } catch (error) {
     console.error("Error calling Groq for draftDispute:", error);
-    return {
-      subject: `Review request for ${challan.challanNumber}`,
-      body: `I am requesting a review of challan ${challan.challanNumber}. ${citizenDescription}`,
-    };
   }
+
+  // Construct the hybrid structure
+  return {
+    issue: finding.title,
+    whatHappened: `The challan identifies the vehicle as a ${challan.vehicleClass}.`,
+    whatRecordsShow: `The vehicle record identifies registration ${vehicle.registrationNumber} as a ${vehicle.vehicleClass}.`,
+    evidenceAttached: extraction ? `${extraction.documentType}` : "None",
+    requestedAction,
+  };
+}
+
+export async function draftFollowUp(caseRecord: CaseRecord): Promise<FollowUpDraft> {
+  const prompt = `
+You are an AI assistant helping a citizen follow up on a dormant eChallan grievance.
+Case Details:
+- Case Number: ${caseRecord.caseNumber}
+- Original Issue: ${caseRecord.findings[0]?.title || "Unknown issue"}
+- Status: ${caseRecord.state}
+- Days Dormant: ${caseRecord.ageInDays || 0}
+
+Draft a very brief, polite follow-up message (2-3 sentences max) asking the authority for an update on this case.
+Do not invent facts.
+
+Respond ONLY with a valid JSON object matching this schema:
+{
+  "message": string
+}
+`;
+
+  let message = `Following up on case ${caseRecord.caseNumber} regarding the ${caseRecord.findings[0]?.title || "reported issue"}. The case has not received an update. Please review the attached evidence and provide an update.`;
+
+  try {
+    const completion = await client.chat.completions.create({
+      model: MODEL,
+      messages: [
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.5,
+    });
+
+    const result = completion.choices[0]?.message?.content;
+    if (result) {
+      const parsed = JSON.parse(result);
+      if (parsed.message) {
+        message = parsed.message;
+      }
+    }
+  } catch (error) {
+    console.error("Error calling Groq for draftFollowUp:", error);
+  }
+
+  return { message };
 }
