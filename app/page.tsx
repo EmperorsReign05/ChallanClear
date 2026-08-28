@@ -26,10 +26,10 @@ export default async function HomePage() {
         <div>
           <Badge tone="warning">Citizen-side verification layer</Badge>
           <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-            From "Something is wrong"
+            Received a challan?
           </h1>
           <p className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            to "Here's what happens next."
+            Understand it. Check it. Resolve it.
           </p>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-700">
             ChallanClear helps citizens identify inconsistencies, build evidence, raise
@@ -75,7 +75,7 @@ export default async function HomePage() {
 
           <div className="mt-10 grid gap-4 sm:grid-cols-3">
             <StatCard
-              label="Cases needing attention"
+              label="Needs your attention"
               value={String(caseInbox.needsAttention.length)}
               helper="Evidence and follow-up requests are prioritized first."
             />

@@ -104,7 +104,7 @@ export function HeroCaseWorkbench({
     <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-slate-600">Build your grievance</p>
+          <p className="text-sm font-medium text-slate-600">Let's prepare your grievance</p>
           <h2 className="mt-1 text-2xl font-semibold text-ink">
             Evidence should support a claim
           </h2>
@@ -113,9 +113,9 @@ export function HeroCaseWorkbench({
       </div>
 
       <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
-        <p className="text-sm font-semibold text-ink">Claim</p>
+        <p className="text-sm font-semibold text-ink">What we found</p>
         <p className="mt-2 text-sm leading-6 text-slate-700">
-          The vehicle class on the challan is incorrect.
+          The challan identifies the vehicle as a Bus, while the vehicle record identifies it as a Motor Car.
         </p>
       </div>
 
@@ -160,7 +160,7 @@ export function HeroCaseWorkbench({
       <div className="mt-6 rounded-2xl border border-line p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold text-ink">Upload supporting RC</p>
+            <p className="text-sm font-semibold text-ink">What could support your grievance?</p>
             <p className="mt-1 text-sm text-slate-600">
               Recommended because it directly supports the vehicle classification in the
               vehicle record.
@@ -193,11 +193,25 @@ export function HeroCaseWorkbench({
       </div>
 
       <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
-        <p className="text-sm font-semibold">Evidence coverage: {heroCase.evidenceStrength}</p>
-        <p className="mt-2 text-sm leading-6">
-          Adding the Registration Certificate strengthens the case by providing
-          citizen-side proof that the vehicle is recorded as a Motor Car.
-        </p>
+        <p className="text-sm font-semibold">Evidence coverage</p>
+        <div className="mt-3 space-y-3">
+           <div>
+              <p className="text-xs uppercase tracking-wide text-emerald-700 font-semibold">Claim</p>
+              <p className="font-medium">Vehicle is a Motor Car.</p>
+           </div>
+           <div>
+              <p className="text-xs uppercase tracking-wide text-emerald-700 font-semibold">Supported by</p>
+              <p className="font-medium">Vehicle record &rarr; Motor Car ✓</p>
+              {extraction && <p className="font-medium mt-1">RC &rarr; {extraction.vehicleClass} ✓</p>}
+           </div>
+           <div>
+              <p className="text-xs uppercase tracking-wide text-emerald-700 font-semibold">Conflicts with</p>
+              <p className="font-medium">Challan &rarr; Bus ✕</p>
+           </div>
+           <p className="mt-3 text-sm leading-6 font-semibold">
+              Evidence supports the reported mismatch.
+           </p>
+        </div>
       </div>
 
       <div className="mt-6 rounded-2xl border border-line bg-white p-4">
@@ -226,7 +240,7 @@ export function HeroCaseWorkbench({
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-semibold">AI extracted</p>
-              <p className="mt-1 text-sm">{extraction.sourceLabel}.</p>
+              <p className="mt-1 text-sm">AI extracted this information from your uploaded document.</p>
             </div>
             <Badge tone="warning">Review before use</Badge>
           </div>
@@ -295,7 +309,7 @@ export function HeroCaseWorkbench({
         <div className="mt-6 rounded-2xl border border-line p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-ink">Your grievance draft is ready</p>
+              <p className="text-sm font-semibold text-ink">Review before submitting</p>
               <p className="mt-1 text-sm text-slate-600">
                 Review and edit the structured fields before submission.
               </p>
@@ -376,7 +390,7 @@ export function HeroCaseWorkbench({
               onClick={() => onStageChange("SUBMITTED")}
               className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white"
             >
-              Submit case
+              Submit grievance
             </button>
           </div>
         </div>

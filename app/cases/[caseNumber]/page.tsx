@@ -113,7 +113,7 @@ export default async function CasePage({ params }: CasePageProps) {
                 <div>
                   <p className="text-sm font-medium text-slate-600">Challan check</p>
                   <h2 className="mt-1 text-2xl font-semibold text-ink">
-                    Explicit findings, not a score
+                    What we found
                   </h2>
                 </div>
                 <Badge tone="warning">Review dispute options</Badge>
@@ -165,15 +165,40 @@ export default async function CasePage({ params }: CasePageProps) {
     case "case-payment":
       return (
         <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-line bg-white p-6 shadow-card">
-            <h1 className="text-2xl font-bold">{caseRecord.title}</h1>
-            <p className="mt-2 text-slate-600">{caseRecord.summary}</p>
-            {caseRecord.resolution && (
-              <div className="mt-4 rounded-xl bg-emerald-50 p-4 text-emerald-900 border border-emerald-200">
-                <p className="font-semibold">{caseRecord.resolution.title}</p>
-                <p className="mt-1 text-sm">{caseRecord.resolution.summary}</p>
-              </div>
-            )}
+          <div className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
+            <div className="flex items-center justify-between gap-3">
+               <div>
+                  <p className="text-sm font-medium text-slate-600">Payment check</p>
+                  <h1 className="mt-1 text-2xl font-bold text-ink">Potential mismatch detected</h1>
+               </div>
+               <Badge tone="danger">Needs review</Badge>
+            </div>
+            
+            <div className="mt-6 rounded-2xl bg-surface p-4">
+               <dl className="space-y-4 text-sm text-slate-700">
+                  <div className="flex justify-between gap-3">
+                    <dt>Payment</dt>
+                    <dd className="font-semibold text-emerald-700">Successful</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt>Challan</dt>
+                    <dd className="font-semibold text-amber-700">Pending</dd>
+                  </div>
+               </dl>
+            </div>
+
+            <p className="mt-6 text-sm leading-6 text-slate-700 font-semibold">
+              Your payment appears successful, but the challan record has not yet reflected it.
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+               <button className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white">
+                 Review grievance options
+               </button>
+               <button className="inline-flex min-h-11 items-center justify-center rounded-2xl border border-line px-4 py-2 text-sm font-semibold text-ink">
+                 Proceed to payment
+               </button>
+            </div>
           </div>
         </section>
       );
