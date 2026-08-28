@@ -2,8 +2,7 @@ import { CaseRecord, EscalationOption, FollowUpDraft } from "@/lib/types";
 
 export function generateFollowUp(caseRecord: CaseRecord): FollowUpDraft {
   return {
-    subject: `Follow-up for case ${caseRecord.caseNumber}`,
-    body: `I am following up on case ${caseRecord.caseNumber}, which was raised regarding challan ${caseRecord.challan.challanNumber}. The case has remained under review in this synthetic workflow, and I have not yet received an update. Please review the submitted evidence and share the current status of the case.`
+    message: `I am following up on case ${caseRecord.caseNumber}, which was raised regarding challan ${caseRecord.challan.challanNumber}. The case has remained under review in this synthetic workflow, and I have not yet received an update. Please review the submitted evidence and share the current status of the case.`
   };
 }
 
