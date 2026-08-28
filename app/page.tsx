@@ -26,10 +26,10 @@ export default async function HomePage() {
         <div>
           <Badge tone="warning">Citizen-side verification layer</Badge>
           <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-            Received a challan?
+            From "Something is wrong"
           </h1>
           <p className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Understand it. Check it. Resolve it.
+            to "Here's what happens next."
           </p>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-700">
             ChallanClear helps citizens identify inconsistencies, build evidence, raise
@@ -80,12 +80,12 @@ export default async function HomePage() {
               helper="Evidence and follow-up requests are prioritized first."
             />
             <StatCard
-              label="In progress"
+              label="Waiting for authority"
               value={String(caseInbox.inProgress.length)}
-              helper="Cases that are currently with the reviewing authority."
+              helper="Cases that are currently under review."
             />
             <StatCard
-              label="Resolved"
+              label="Recently resolved"
               value={String(caseInbox.resolved.length)}
               helper="Synthetic cases already corrected or reconciled."
             />
@@ -110,9 +110,9 @@ export default async function HomePage() {
               </p>
             </li>
             <li>
-              <p className="font-semibold text-ink">3. Build your case</p>
+              <p className="font-semibold text-ink">3. Build your grievance</p>
               <p className="mt-1 text-sm leading-6 text-slate-600">
-                Structure the issue, attach the right documents, and follow what happens next.
+                Structure the issue, attach evidence, submit, and track what happens next.
               </p>
             </li>
           </ol>
@@ -125,12 +125,12 @@ export default async function HomePage() {
         <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-medium text-slate-600">My cases</p>
+              <p className="text-sm font-medium text-slate-600">Action Center</p>
               <h2 className="mt-1 text-2xl font-semibold text-ink">
-                What needs your attention?
+                Your cases
               </h2>
             </div>
-            <Badge>Case inbox</Badge>
+            <Badge>Dashboard</Badge>
           </div>
 
           <div className="mt-6 space-y-6">
@@ -141,7 +141,7 @@ export default async function HomePage() {
                 </h3>
               </div>
               <div className="mt-3 space-y-3">
-                {caseInbox.needsAttention.map((entry) => {
+                {caseInbox.needsAttention.length > 0 ? caseInbox.needsAttention.map((entry) => {
                   const state = getCaseStatePresentation(entry.state);
                   return (
                     <Link
@@ -157,16 +157,23 @@ export default async function HomePage() {
                         <Badge tone={state.badgeTone}>{state.label}</Badge>
                       </div>
                       <p className="mt-3 text-sm text-slate-700">{entry.nextActionDetail}</p>
+                      <div className="mt-4 flex">
+                        <span className="inline-flex min-h-11 items-center justify-center rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white">
+                          Continue &rarr;
+                        </span>
+                      </div>
                     </Link>
                   );
-                })}
+                }) : (
+                  <p className="text-sm text-slate-600">No cases currently need your attention.</p>
+                )}
               </div>
             </section>
 
             <section>
-              <h3 className="text-lg font-semibold text-ink">In progress</h3>
+              <h3 className="text-lg font-semibold text-ink">Waiting for authority</h3>
               <div className="mt-3 space-y-3">
-                {caseInbox.inProgress.map((entry) => {
+                {caseInbox.inProgress.length > 0 ? caseInbox.inProgress.map((entry) => {
                   const state = getCaseStatePresentation(entry.state);
                   return (
                     <Link
@@ -201,16 +208,23 @@ export default async function HomePage() {
                           {entry.nextActionDetail}
                         </p>
                       </div>
+                      <div className="mt-4 flex">
+                        <span className="inline-flex items-center text-sm font-semibold text-blue-600 hover:text-blue-800">
+                          View case &rarr;
+                        </span>
+                      </div>
                     </Link>
                   );
-                })}
+                }) : (
+                  <p className="text-sm text-slate-600">No active cases under review.</p>
+                )}
               </div>
             </section>
 
             <section>
-              <h3 className="text-lg font-semibold text-ink">Resolved</h3>
+              <h3 className="text-lg font-semibold text-ink">Recently resolved</h3>
               <div className="mt-3 space-y-3">
-                {caseInbox.resolved.map((entry) => {
+                {caseInbox.resolved.length > 0 ? caseInbox.resolved.map((entry) => {
                   const state = getCaseStatePresentation(entry.state);
                   return (
                     <Link
@@ -228,9 +242,16 @@ export default async function HomePage() {
                       <p className="mt-3 text-sm text-slate-700">
                         {entry.resolution?.summary ?? entry.nextActionDetail}
                       </p>
+                      <div className="mt-4 flex">
+                        <span className="inline-flex items-center text-sm font-semibold text-blue-600 hover:text-blue-800">
+                          View resolution &rarr;
+                        </span>
+                      </div>
                     </Link>
                   );
-                })}
+                }) : (
+                  <p className="text-sm text-slate-600">No resolved cases.</p>
+                )}
               </div>
             </section>
           </div>

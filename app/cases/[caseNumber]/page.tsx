@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/badge";
-import { DormantCasePanel } from "@/components/dormant-case-panel";
+import { CaseActionCenter } from "@/components/case-action-center";
+import { CaseSummary } from "@/components/case-summary";
 import { HeroCaseExperience } from "@/components/hero-case-experience";
 import { MoreEvidencePanel } from "@/components/more-evidence-panel";
 import { WrongVehiclePanel } from "@/components/wrong-vehicle-panel";
@@ -31,6 +32,7 @@ export default async function CasePage({ params }: CasePageProps) {
     return (
       <>
         <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          <CaseActionCenter caseRecord={caseRecord} />
           <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
             <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -116,6 +118,9 @@ export default async function CasePage({ params }: CasePageProps) {
                 </div>
                 <Badge tone="warning">Review dispute options</Badge>
               </div>
+              <div className="mt-6 mb-6">
+                <CaseSummary caseRecord={caseRecord} />
+              </div>
               <ul className="mt-6 space-y-3">
                 {heroVerification.map((item) => (
                   <VerificationItemComponent key={item.label} item={item} />
@@ -147,7 +152,16 @@ export default async function CasePage({ params }: CasePageProps) {
     case "case-follow-up":
     case "case-escalation":
     case "case-duplicate":
-      return <DormantCasePanel caseRecord={caseRecord} />;
+      return (
+        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          <CaseActionCenter caseRecord={caseRecord} />
+          <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+             <div className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
+               <CaseSummary caseRecord={caseRecord} />
+             </div>
+          </div>
+        </section>
+      );
     case "case-payment":
       return (
         <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
