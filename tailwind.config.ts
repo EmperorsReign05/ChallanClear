@@ -9,16 +9,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#10233f",
-        mist: "#eff4fb",
-        surface: "#f7f9fc",
-        success: "#1d6f42",
-        alert: "#b66a08",
-        danger: "#9f2f2f",
-        line: "#d8e0ec"
+        ink: "#0f172a",
+        mist: "#f8fafc",
+        surface: "#ffffff",
+        success: "#10b981",
+        alert: "#f59e0b",
+        danger: "#ef4444",
+        line: "#e2e8f0",
+        primary: {
+          50: '#ecfdf5',
+          100: '#d1fae5',
+          500: '#10b981',
+          600: '#059669',
+          900: '#064e3b',
+        }
       },
       boxShadow: {
-        card: "0 14px 40px rgba(16, 35, 63, 0.08)"
+        card: "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)",
+        glass: "0 8px 32px 0 rgba(31, 38, 135, 0.07)"
       },
       borderRadius: {
         xl2: "1.25rem"
