@@ -35,7 +35,7 @@ export default function TermsOfServicePage() {
           <p>
             The creator (Mohammad Alman Farooqui) assumes no responsibility or liability for any errors 
             or omissions in the content of this prototype site. The information contained in this site is 
-            provided on an "as is" basis with no guarantees of completeness, accuracy, usefulness or timeliness.
+            provided on an &quot;as is&quot; basis with no guarantees of completeness, accuracy, usefulness or timeliness.
           </p>
 
           <p className="mt-8 text-sm italic text-slate-400">
