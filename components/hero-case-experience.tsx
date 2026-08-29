@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/components/badge";
-import { HeroCaseWorkbench } from "@/components/hero-case-workbench";
 import { Timeline } from "@/components/timeline";
 import { getHeroTimeline } from "@/lib/hero-case-flow";
 import { CaseFlowState, CaseRecord, HeroCaseFlowStage } from "@/lib/types";
@@ -102,10 +101,9 @@ export function HeroCaseExperience({ heroCase }: HeroCaseExperienceProps) {
   return (
     <>
       <section
-        id="build-case"
-        className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8"
+        id="case-timeline"
+        className="mx-auto grid max-w-6xl gap-6 py-2 lg:grid-cols-1"
       >
-        <HeroCaseWorkbench heroCase={heroCase} stage={stage} onStageChange={persistStage} />
 
         <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
           <div className="flex items-center justify-between gap-3">
@@ -122,12 +120,6 @@ export function HeroCaseExperience({ heroCase }: HeroCaseExperienceProps) {
             <p className="text-sm font-semibold text-ink">What happens next?</p>
             <p className="mt-2 text-sm leading-6 text-slate-700">
               {isLoading && "Loading current case state..."}
-              {!isLoading &&
-                stage === "BUILDING" &&
-                "Upload supporting evidence, review the AI-extracted details, and prepare the dispute."}
-              {!isLoading &&
-                stage === "REVIEW" &&
-                "Check the grievance draft carefully. The citizen should approve the final wording before submission."}
               {!isLoading &&
                 stage === "SUBMITTED" &&
                 "The case is ready to be forwarded to the issuing authority in the synthetic workflow."}
@@ -198,8 +190,8 @@ export function HeroCaseExperience({ heroCase }: HeroCaseExperienceProps) {
         </article>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8">
-        <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
+      <section className="mx-auto max-w-6xl py-4">
+        <article className="rounded-[1.75rem] border border-line bg-white/70 backdrop-blur p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-slate-600">Case timeline</p>

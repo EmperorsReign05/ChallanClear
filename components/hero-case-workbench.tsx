@@ -5,18 +5,18 @@ import { ChangeEvent, useMemo, useState } from "react";
 import { Badge } from "@/components/badge";
 import { explainFinding, interpretCitizenDescription } from "@/lib/ai";
 import { extractEvidence, draftDispute } from "@/app/actions/ai";
-import { CaseRecord, DraftDispute, EvidenceExtraction, HeroCaseFlowStage } from "@/lib/types";
+import { CaseRecord, DraftDispute, EvidenceExtraction } from "@/lib/types";
 
 type HeroCaseWorkbenchProps = {
   heroCase: CaseRecord;
-  stage: HeroCaseFlowStage;
-  onStageChange: (stage: HeroCaseFlowStage) => void;
+  onSubmitted: () => void;
+  isSubmitting: boolean;
 };
 
 export function HeroCaseWorkbench({
   heroCase,
-  stage,
-  onStageChange
+  onSubmitted,
+  isSubmitting
 }: HeroCaseWorkbenchProps) {
   const finding = heroCase.findings[0];
   const [selectedFileName, setSelectedFileName] = useState("");
@@ -69,7 +69,6 @@ export function HeroCaseWorkbench({
       // 2. Extract evidence using AI action
       const extracted = await extractEvidence(selectedFileName, heroCase.vehicle);
       setExtraction(extracted);
-      onStageChange("REVIEW");
     } catch (err) {
       console.error(err);
     } finally {
@@ -92,7 +91,6 @@ export function HeroCaseWorkbench({
         extraction ?? undefined
       );
       setDispute(draft);
-      onStageChange("REVIEW");
     } catch (err) {
       console.error(err);
     } finally {
@@ -101,21 +99,20 @@ export function HeroCaseWorkbench({
   }
 
   return (
-    <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
+    <article className="rounded-[1.75rem] border border-line bg-white/70 backdrop-blur-xl p-6 shadow-card">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-slate-600">Let&apos;s prepare your grievance</p>
-          <h2 className="mt-1 text-2xl font-semibold text-ink">
-            Evidence should support a claim
+          <h2 className="mt-1 text-2xl font-bold text-ink">
+            Add supporting evidence
           </h2>
         </div>
-        <Badge>Interactive prototype</Badge>
+        <Badge>Interactive Prototype</Badge>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
-        <p className="text-sm font-semibold text-ink">What we found</p>
-        <p className="mt-2 text-sm leading-6 text-slate-700">
-          The challan identifies the vehicle as a Bus, while the vehicle record identifies it as a Motor Car.
+      <div className="mt-6 rounded-2xl border border-line bg-surface p-5 shadow-sm">
+        <p className="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-2">Claim to support</p>
+        <p className="text-base font-medium text-slate-800">
+          The challan identifies the vehicle as a Bus, while the official record identifies it as a Motor Car.
         </p>
       </div>
 
@@ -309,12 +306,12 @@ export function HeroCaseWorkbench({
         <div className="mt-6 rounded-2xl border border-line p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-ink">Review before submitting</p>
+              <p className="text-sm font-bold text-ink">Review before submitting</p>
               <p className="mt-1 text-sm text-slate-600">
                 Review and edit the structured fields before submission.
               </p>
             </div>
-            <Badge tone="success">Citizen review required</Badge>
+            <Badge tone="warning">Review required</Badge>
           </div>
           
           <label className="mt-4 block text-sm">
@@ -387,22 +384,13 @@ export function HeroCaseWorkbench({
             </p>
             <button
               type="button"
-              onClick={() => onStageChange("SUBMITTED")}
-              className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-ink px-4 py-2 text-sm font-semibold text-white"
+              onClick={onSubmitted}
+              disabled={isSubmitting}
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary-600 px-6 py-2 text-base font-semibold text-white shadow-sm hover:bg-primary-500 transition-colors disabled:opacity-50"
             >
-              Submit grievance
+              {isSubmitting ? "Submitting..." : "Submit Grievance"}
             </button>
           </div>
-        </div>
-      ) : null}
-
-      {stage === "SUBMITTED" ? (
-        <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-          <p className="text-sm font-semibold">Case submitted</p>
-          <p className="mt-2 text-sm leading-6">
-            Your dispute draft, supporting explanation, and attached evidence are ready
-            for the synthetic authority workflow.
-          </p>
         </div>
       ) : null}
     </article>
