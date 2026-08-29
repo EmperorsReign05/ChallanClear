@@ -20,3 +20,5 @@ Plan.md
 /generated/
 /prisma/*.db
 /prisma/*.db-journal
+tsconfig.tsbuildinfo
+.vscode/
