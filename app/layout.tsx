@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import Link from "next/link";
+import Image from "next/image";
 import { ReactNode } from "react";
 
 import "./globals.css";
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <header className="sticky top-0 z-50 border-b border-line bg-white shadow-sm">
           <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <Link href="/" className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-white font-bold text-lg shadow-md">C</div>
+              <Image src="/logo.png" alt="ChallanClear Logo" width={44} height={44} className="rounded-xl shadow-md object-cover" />
               <div className="flex flex-col">
                  <span className="text-xl font-bold text-ink leading-tight">ChallanClear</span>
                  <span className="text-xs text-slate-500 font-medium">Digital Resolution System</span>
@@ -57,7 +58,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div>
                    <div className="flex items-center gap-2 mb-4">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white font-bold">C</div>
+                      <Image src="/logo.png" alt="ChallanClear Logo" width={32} height={32} className="rounded-lg object-cover" />
                       <span className="text-xl font-bold">ChallanClear</span>
                    </div>
                    <p className="text-sm text-slate-300 leading-relaxed max-w-xs">
