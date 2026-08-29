@@ -1,262 +1,247 @@
+"use client";
+
+import { useState } from "react";
+import { Search, FileText, CreditCard, Download, ShieldAlert, Car, UserCircle2 } from "lucide-react";
 import Link from "next/link";
 
-import { Badge } from "@/components/badge";
-import { StatCard } from "@/components/stat-card";
-import { fetchAllCases } from "@/lib/db";
-import { groupCasesByAttention, getCaseStatePresentation } from "@/lib/case-state";
-
-export default async function HomePage() {
-  const cases = await fetchAllCases();
-  const caseInbox = groupCasesByAttention(cases);
-  const heroCase = cases.find(c => c.caseNumber === "CC-28491") || cases[0];
+export default function HomePage() {
+  const [activeTab, setActiveTab] = useState<"challan" | "vehicle" | "dl">("challan");
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
 
   return (
-    <main className="pb-16">
-      <section className="border-b border-line bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <div>
-            <p className="text-lg font-semibold text-ink">ChallanClear</p>
-            <p className="text-sm text-slate-600">Understand. Verify. Build your case. Resolve.</p>
-          </div>
-          <Badge>Prototype with synthetic data</Badge>
-        </div>
-      </section>
-
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:px-8 lg:py-16">
-        <div>
-          <Badge tone="warning">Citizen-side verification layer</Badge>
-          <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-            Received a challan?
+    <main className="flex min-h-screen flex-col bg-slate-50 pb-20">
+      
+      {/* Hero Banner Section */}
+      <section className="relative w-full h-[400px] bg-slate-900">
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-80"
+          style={{ backgroundImage: 'url("/highway.png")' }}
+        />
+        {/* Gradient overlay to ensure text readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/60 to-transparent" />
+        
+        <div className="relative h-full mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-2xl leading-tight">
+            Seamless travel,<br/>
+            <span className="text-primary-500">stress-free resolutions.</span>
           </h1>
-          <p className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Understand it. Check it. Resolve it.
+          <p className="mt-4 text-lg md:text-xl text-slate-200 max-w-xl">
+            The official portal for viewing, verifying, and resolving traffic violations securely.
           </p>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-700">
-            ChallanClear helps citizens identify inconsistencies, build evidence, raise
-            structured disputes, and stay informed until the issue is resolved.
-          </p>
+        </div>
+      </section>
 
-          <div className="mt-8 rounded-[1.5rem] border border-line bg-white p-5 shadow-card sm:p-6">
-            <div className="flex flex-col gap-4 sm:flex-row">
-              <label className="flex-1">
-                <span className="mb-2 block text-sm font-medium text-slate-700">
-                  Challan number
-                </span>
-                <input
-                  defaultValue={heroCase.challan.challanNumber}
-                  className="w-full rounded-2xl border border-line px-4 py-3 text-base text-ink outline-none ring-0 transition focus:border-blue-500"
-                  placeholder="Enter challan number"
-                />
-              </label>
-              <label className="flex-1">
-                <span className="mb-2 block text-sm font-medium text-slate-700">
-                  Vehicle number
-                </span>
-                <input
-                  defaultValue={heroCase.challan.vehicleNumber}
-                  className="w-full rounded-2xl border border-line px-4 py-3 text-base text-ink outline-none ring-0 transition focus:border-blue-500"
-                  placeholder="Enter vehicle number"
-                />
-              </label>
-            </div>
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link
-                href="/cases/CC-28491"
-                className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-950"
-              >
-                Check my challan
-              </Link>
-              <p className="text-sm text-slate-600">
-                Demo starts with the seeded family-inspired case where a car was recorded
-                as a bus.
-              </p>
-            </div>
+      {/* Floating Search Card */}
+      <section className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 -mt-24 z-10 w-full" id="search-section">
+        <div className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-white overflow-hidden">
+          
+          {/* Tabs */}
+          <div className="flex border-b border-line bg-slate-50/50">
+            <button 
+              onClick={() => setActiveTab("challan")}
+              className={`flex-1 flex items-center justify-center gap-2 py-4 text-sm font-bold uppercase tracking-wider transition-all ${activeTab === "challan" ? "border-b-2 border-primary-600 text-primary-700 bg-white" : "border-b-2 border-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-700"}`}
+            >
+              <FileText className="h-4 w-4" />
+              Challan Number
+            </button>
+            <button 
+              onClick={() => setActiveTab("vehicle")}
+              className={`flex-1 flex items-center justify-center gap-2 py-4 text-sm font-bold uppercase tracking-wider transition-all ${activeTab === "vehicle" ? "border-b-2 border-primary-600 text-primary-700 bg-white" : "border-b-2 border-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-700"}`}
+            >
+              <Car className="h-4 w-4" />
+              Vehicle Number
+            </button>
+            <button 
+              onClick={() => setActiveTab("dl")}
+              className={`flex-1 flex items-center justify-center gap-2 py-4 text-sm font-bold uppercase tracking-wider transition-all ${activeTab === "dl" ? "border-b-2 border-primary-600 text-primary-700 bg-white" : "border-b-2 border-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-700"}`}
+            >
+              <UserCircle2 className="h-4 w-4" />
+              DL Number
+            </button>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            <StatCard
-              label="Needs your attention"
-              value={String(caseInbox.needsAttention.length)}
-              helper="Evidence and follow-up requests are prioritized first."
-            />
-            <StatCard
-              label="Waiting for authority"
-              value={String(caseInbox.inProgress.length)}
-              helper="Cases that are currently under review."
-            />
-            <StatCard
-              label="Recently resolved"
-              value={String(caseInbox.resolved.length)}
-              helper="Synthetic cases already corrected or reconciled."
-            />
+          <div className="p-6 sm:p-10">
+            <form action="/cases/CC-28491/verify">
+              <div className="flex flex-col sm:flex-row gap-6 items-end">
+                <div className="flex-1 w-full">
+                    <label className="block text-sm font-semibold text-slate-700 mb-2 uppercase tracking-wider">
+                      {activeTab === "challan" && "Enter Challan Number"}
+                      {activeTab === "vehicle" && "Enter Vehicle Number (e.g. MH01AB1234)"}
+                      {activeTab === "dl" && "Enter Driving License Number"}
+                    </label>
+                    <div className="relative group w-full">
+                      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                        <Search className="h-5 w-5 text-slate-400 group-focus-within:text-primary-600 transition-colors" />
+                      </div>
+                      <input
+                        type="text"
+                        name="query"
+                        required
+                        defaultValue={activeTab === "challan" ? "CC-28491" : ""}
+                        placeholder={activeTab === "challan" ? "e.g. RJ142023..." : "Enter details..."}
+                        className="block w-full rounded-xl border border-line bg-white py-4 pl-12 pr-4 text-lg text-ink shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none transition-all"
+                      />
+                      <div className="absolute inset-y-2 right-2 sm:hidden">
+                        <button
+                          type="submit"
+                          className="flex h-full items-center justify-center rounded-lg bg-primary-600 px-4 font-semibold text-white hover:bg-primary-700 transition-colors"
+                        >
+                          Search
+                        </button>
+                      </div>
+                    </div>
+                </div>
+                
+                <div className="hidden sm:block">
+                      <button
+                        type="submit"
+                        className="flex h-[60px] items-center justify-center gap-2 rounded-xl bg-primary-600 px-8 font-bold text-white text-lg hover:bg-primary-700 transition-colors shadow-md hover:shadow-lg"
+                      >
+                        <Search className="h-5 w-5" />
+                        Get Details
+                      </button>
+                </div>
+              </div>
+              
+              <div className="mt-6 flex items-center gap-2 text-sm text-slate-500 bg-slate-50 p-3 rounded-lg border border-line">
+                <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Demo mode: Click <strong>Get Details</strong> to proceed with mock case CC-28491.</span>
+              </div>
+            </form>
           </div>
         </div>
-
-        <aside className="rounded-[1.75rem] border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-6 shadow-card">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-800">
-            How it works
-          </p>
-          <ol className="mt-6 space-y-5">
-            <li>
-              <p className="font-semibold text-ink">1. Understand</p>
-              <p className="mt-1 text-sm leading-6 text-slate-600">
-                Start with the challan, then see what looks unusual in plain language.
-              </p>
-            </li>
-            <li>
-              <p className="font-semibold text-ink">2. Verify</p>
-              <p className="mt-1 text-sm leading-6 text-slate-600">
-                Compare the challan with vehicle records and supporting evidence.
-              </p>
-            </li>
-            <li>
-              <p className="font-semibold text-ink">3. Build your grievance</p>
-              <p className="mt-1 text-sm leading-6 text-slate-600">
-                Structure the issue, attach evidence, submit, and track what happens next.
-              </p>
-            </li>
-          </ol>
-        </aside>
       </section>
 
-
-
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <article className="rounded-[1.75rem] border border-line bg-white p-6 shadow-card">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-medium text-slate-600">Action Center</p>
-              <h2 className="mt-1 text-2xl font-semibold text-ink">
-                Your cases
-              </h2>
+      {/* Notice Board & Quick Actions Section */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mt-16 w-full grid grid-cols-1 lg:grid-cols-[1fr_2.5fr] gap-8">
+         
+         {/* Notice Board Sidebar */}
+         <aside className="bg-white rounded-2xl shadow-sm border border-line p-6 h-fit">
+            <h2 className="text-lg font-bold text-ink border-b border-line pb-3 mb-4 flex items-center gap-2">
+               <ShieldAlert className="h-5 w-5 text-alert" />
+               Notice Board
+            </h2>
+            <div className="space-y-4">
+               <div className="bg-slate-50 p-3 rounded-lg border border-line">
+                  <span className="text-xs font-bold text-primary-600 uppercase tracking-wide">New Feature</span>
+                  <p className="text-sm text-slate-700 mt-1">AI-assisted Grievance Drafting is now live. Resolve mismatched challans instantly.</p>
+               </div>
+               <div className="bg-slate-50 p-3 rounded-lg border border-line">
+                  <span className="text-xs font-bold text-rose-600 uppercase tracking-wide">Alert</span>
+                  <p className="text-sm text-slate-700 mt-1">Beware of fraudulent SMS links asking for challan payments. Always verify here.</p>
+               </div>
             </div>
-            <Badge>Dashboard</Badge>
-          </div>
+         </aside>
 
-          <div className="mt-6 space-y-6">
-            <section>
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-ink">
-                  You have {caseInbox.needsAttention.length} case needing attention
-                </h3>
-              </div>
-              <div className="mt-3 space-y-3">
-                {caseInbox.needsAttention.length > 0 ? caseInbox.needsAttention.map((entry) => {
-                  const state = getCaseStatePresentation(entry.state);
-                  return (
-                    <Link
-                      key={entry.id}
-                      href={`/cases/${entry.caseNumber}`}
-                      className="block rounded-2xl border border-line bg-surface p-4 transition hover:border-blue-200"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                          <p className="font-semibold text-ink">{entry.caseNumber}</p>
-                          <p className="text-sm text-slate-600">{entry.title}</p>
-                        </div>
-                        <Badge tone={state.badgeTone}>{state.label}</Badge>
-                      </div>
-                      <p className="mt-3 text-sm text-slate-700">{entry.nextActionDetail}</p>
-                      <div className="mt-4 flex">
-                        <span className="inline-flex min-h-11 items-center justify-center rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white">
-                          Continue &rarr;
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                }) : (
-                  <p className="text-sm text-slate-600">No cases currently need your attention.</p>
-                )}
-              </div>
-            </section>
-
-            <section>
-              <h3 className="text-lg font-semibold text-ink">Waiting for authority</h3>
-              <div className="mt-3 space-y-3">
-                {caseInbox.inProgress.length > 0 ? caseInbox.inProgress.map((entry) => {
-                  const state = getCaseStatePresentation(entry.state);
-                  return (
-                    <Link
-                      key={entry.id}
-                      href={`/cases/${entry.caseNumber}`}
-                      className="block rounded-2xl border border-line bg-surface p-4 transition hover:border-blue-200"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                          <p className="font-semibold text-ink">{entry.caseNumber}</p>
-                          <p className="text-sm text-slate-600">{entry.summary}</p>
-                        </div>
-                        <Badge tone={state.badgeTone}>{state.label}</Badge>
-                      </div>
-                      <div className="mt-3 grid gap-3 text-sm text-slate-700 sm:grid-cols-3">
-                        <p>
-                          <span className="block text-xs uppercase tracking-wide text-slate-500">
-                            What happened
-                          </span>
-                          {entry.challan.offence}
-                        </p>
-                        <p>
-                          <span className="block text-xs uppercase tracking-wide text-slate-500">
-                            What we found
-                          </span>
-                          {entry.findings[0]?.explanation ?? "Authority still reviewing the case."}
-                        </p>
-                        <p>
-                          <span className="block text-xs uppercase tracking-wide text-slate-500">
-                            Next action
-                          </span>
-                          {entry.nextActionDetail}
-                        </p>
-                      </div>
-                      <div className="mt-4 flex">
-                        <span className="inline-flex items-center text-sm font-semibold text-blue-600 hover:text-blue-800">
-                          View case &rarr;
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                }) : (
-                  <p className="text-sm text-slate-600">No active cases under review.</p>
-                )}
-              </div>
-            </section>
-
-            <section>
-              <h3 className="text-lg font-semibold text-ink">Recently resolved</h3>
-              <div className="mt-3 space-y-3">
-                {caseInbox.resolved.length > 0 ? caseInbox.resolved.map((entry) => {
-                  const state = getCaseStatePresentation(entry.state);
-                  return (
-                    <Link
-                      key={entry.id}
-                      href={`/cases/${entry.caseNumber}`}
-                      className="block rounded-2xl border border-line bg-surface p-4 transition hover:border-blue-200"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                          <p className="font-semibold text-ink">{entry.caseNumber}</p>
-                          <p className="text-sm text-slate-600">{entry.title}</p>
-                        </div>
-                        <Badge tone={state.badgeTone}>{state.label}</Badge>
-                      </div>
-                      <p className="mt-3 text-sm text-slate-700">
-                        {entry.resolution?.summary ?? entry.nextActionDetail}
-                      </p>
-                      <div className="mt-4 flex">
-                        <span className="inline-flex items-center text-sm font-semibold text-blue-600 hover:text-blue-800">
-                          View resolution &rarr;
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                }) : (
-                  <p className="text-sm text-slate-600">No resolved cases.</p>
-                )}
-              </div>
-            </section>
-          </div>
-        </article>
+         {/* Quick Actions Grid */}
+         <div>
+           <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-ink">Services & Actions</h2>
+           </div>
+           
+           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button 
+                onClick={() => {
+                  document.getElementById('search-section')?.scrollIntoView({ behavior: 'smooth' });
+                  setActiveTab("vehicle");
+                }} 
+                className="group flex items-start gap-4 text-left bg-white p-6 rounded-2xl shadow-sm border border-line hover:border-primary-200 hover:shadow-md transition-all"
+              >
+                 <div className="flex shrink-0 h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600 group-hover:scale-110 transition-transform">
+                    <FileText className="h-6 w-6" />
+                 </div>
+                 <div>
+                   <h3 className="font-semibold text-ink">Check Pending Status</h3>
+                   <p className="text-sm text-slate-500 mt-1">View active violations by vehicle</p>
+                 </div>
+              </button>
+              
+              <button 
+                onClick={() => setShowPaymentModal(true)}
+                className="group flex items-start gap-4 text-left bg-white p-6 rounded-2xl shadow-sm border border-line hover:border-primary-200 hover:shadow-md transition-all"
+              >
+                 <div className="flex shrink-0 h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 group-hover:scale-110 transition-transform">
+                    <CreditCard className="h-6 w-6" />
+                 </div>
+                 <div>
+                   <h3 className="font-semibold text-ink">Pay Challan</h3>
+                   <p className="text-sm text-slate-500 mt-1">Secure online payment gateway</p>
+                 </div>
+              </button>
+              
+              <button 
+                onClick={() => setShowReceiptModal(true)}
+                className="group flex items-start gap-4 text-left bg-white p-6 rounded-2xl shadow-sm border border-line hover:border-primary-200 hover:shadow-md transition-all"
+              >
+                 <div className="flex shrink-0 h-12 w-12 items-center justify-center rounded-full bg-purple-50 text-purple-600 group-hover:scale-110 transition-transform">
+                    <Download className="h-6 w-6" />
+                 </div>
+                 <div>
+                   <h3 className="font-semibold text-ink">Download Receipt</h3>
+                   <p className="text-sm text-slate-500 mt-1">Get payment confirmation PDF</p>
+                 </div>
+              </button>
+              
+              <Link 
+                href="/cases/CC-28491/verify" 
+                className="group flex items-start gap-4 text-left bg-white p-6 rounded-2xl shadow-sm border border-line hover:border-primary-200 hover:shadow-md transition-all"
+              >
+                 <div className="flex shrink-0 h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 group-hover:scale-110 transition-transform">
+                    <ShieldAlert className="h-6 w-6" />
+                 </div>
+                 <div>
+                   <h3 className="font-semibold text-ink">Raise Grievance</h3>
+                   <p className="text-sm text-slate-500 mt-1">Dispute incorrect records instantly</p>
+                 </div>
+              </Link>
+           </div>
+         </div>
       </section>
+
+      {/* Payment Modal */}
+      {showPaymentModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm px-4">
+          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl relative animate-in fade-in zoom-in-95">
+             <button onClick={() => setShowPaymentModal(false)} className="absolute top-4 right-4 text-slate-400 hover:text-ink">✕</button>
+             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 mb-4">
+                <CreditCard className="h-6 w-6" />
+             </div>
+             <h3 className="text-xl font-bold text-ink">Simulate Payment Gateway</h3>
+             <p className="text-sm text-slate-600 mt-2">
+               In a production environment, this would open the official Razorpay or BillDesk gateway to securely pay the fine.
+             </p>
+             <div className="mt-6 flex justify-end gap-3">
+               <button onClick={() => setShowPaymentModal(false)} className="px-4 py-2 rounded-lg font-medium text-slate-600 hover:bg-slate-50">Close</button>
+               <button onClick={() => setShowPaymentModal(false)} className="px-4 py-2 rounded-lg font-medium text-white bg-primary-600 hover:bg-primary-700">Proceed to Mock Pay</button>
+             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Receipt Modal */}
+      {showReceiptModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm px-4">
+          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl relative animate-in fade-in zoom-in-95">
+             <button onClick={() => setShowReceiptModal(false)} className="absolute top-4 right-4 text-slate-400 hover:text-ink">✕</button>
+             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-purple-50 text-purple-600 mb-4">
+                <Download className="h-6 w-6" />
+             </div>
+             <h3 className="text-xl font-bold text-ink">Download Receipt</h3>
+             <p className="text-sm text-slate-600 mt-2">
+               Please enter your Challan Number or Transaction ID to retrieve your payment receipt.
+             </p>
+             <div className="mt-4">
+                <input type="text" placeholder="Transaction ID or Challan No" className="w-full rounded-lg border border-line p-3 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none" />
+             </div>
+             <div className="mt-6 flex justify-end gap-3">
+               <button onClick={() => setShowReceiptModal(false)} className="px-4 py-2 rounded-lg font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+               <button onClick={() => setShowReceiptModal(false)} className="px-4 py-2 rounded-lg font-medium text-white bg-primary-600 hover:bg-primary-700">Download PDF</button>
+             </div>
+          </div>
+        </div>
+      )}
+
     </main>
   );
 }
