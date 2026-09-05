@@ -27,7 +27,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
              <div className="flex items-center gap-4">
                 <span>Citizen Portal Prototype</span>
                 <span className="hidden sm:inline">|</span>
-                <span className="hidden sm:inline text-slate-300">An Initiative for BuildWhatMovesIndia</span>
+                <span className="hidden sm:inline text-slate-300">Open Source Initiative</span>
              </div>
              <div className="flex items-center gap-4">
                 <span className="hidden sm:inline">Skip to Main Content</span>
@@ -86,7 +86,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
              </div>
              
              <div className="mt-12 pt-8 border-t border-slate-700/50 flex flex-col md:flex-row items-center justify-between text-sm text-slate-400">
-                <p>Made for BuildWhatMovesIndia Hackathon by Mohammad Alman Farooqui.</p>
+                <p>Created by Mohammad Alman Farooqui.</p>
                 <p className="mt-2 md:mt-0">© 2026 ChallanClear Prototype. All rights reserved.</p>
              </div>
           </div>

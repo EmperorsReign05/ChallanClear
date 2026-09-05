@@ -9,7 +9,7 @@ export default function TermsOfServicePage() {
           </p>
           <p>
             Welcome to ChallanClear. These Terms of Service govern your use of the ChallanClear prototype 
-            developed for the BuildWhatMovesIndia Hackathon.
+            developed as a digital resolution prototype.
           </p>
           
           <h3 className="text-xl font-semibold text-ink mt-8">1. Acceptance of Terms</h3>

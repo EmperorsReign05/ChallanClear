@@ -8,7 +8,7 @@ export default function PrivacyPolicyPage() {
             <strong>Last updated: August 2026</strong>
           </p>
           <p>
-            This is a mock Privacy Policy created for the BuildWhatMovesIndia Hackathon prototype. 
+            This is a mock Privacy Policy created for the ChallanClear prototype. 
             In a real production environment, this document would outline how the ChallanClear system 
             collects, uses, and protects citizen data when they interact with the eChallan verification 
             and grievance resolution portal.
