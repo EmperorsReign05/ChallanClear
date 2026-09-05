@@ -10,6 +10,7 @@ import {
   CaseRecord,
   VehicleRecord,
 } from "@/lib/types";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const MODEL = "openai/gpt-oss-120b";
@@ -18,6 +19,11 @@ export async function extractEvidence(
   fileName: string,
   vehicle?: VehicleRecord
 ): Promise<EvidenceExtraction> {
+  const rateLimit = await checkRateLimit();
+  if (!rateLimit.success) {
+    throw new Error("Rate limit exceeded. Please try again later.");
+  }
+
   const prompt = `
 You are an AI assistant helping a citizen parse evidence for an eChallan dispute.
 The citizen uploaded a file named "${fileName}".
@@ -73,6 +79,11 @@ export async function draftDispute(
   vehicle: VehicleRecord,
   extraction?: EvidenceExtraction
 ): Promise<DraftDispute> {
+  const rateLimit = await checkRateLimit();
+  if (!rateLimit.success) {
+    throw new Error("Rate limit exceeded. Please try again later.");
+  }
+
   const prompt = `
 You are an AI assistant helping a citizen draft a formal dispute for an eChallan.
 Here are the details:
@@ -134,6 +145,11 @@ Respond ONLY with a valid JSON object matching this schema:
 }
 
 export async function draftFollowUp(caseRecord: CaseRecord): Promise<FollowUpDraft> {
+  const rateLimit = await checkRateLimit();
+  if (!rateLimit.success) {
+    throw new Error("Rate limit exceeded. Please try again later.");
+  }
+
   const prompt = `
 You are an AI assistant helping a citizen follow up on a dormant eChallan grievance.
 Case Details:
