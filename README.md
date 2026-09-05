@@ -4,7 +4,7 @@
 
 ---
 
-## 📖 The Problem & Solution
+## The Problem & Solution
 
 The current eChallan system often leaves citizens feeling helpless when they receive an incorrect ticket. Existing portals are dense, confusing, and lack an accessible mechanism for raising disputes. If a citizen needs to challenge a mismatched vehicle or location, they are forced to manually draft formal complaints and navigate a disjointed, opaque process.
 
@@ -12,15 +12,15 @@ The current eChallan system often leaves citizens feeling helpless when they rec
 
 By prioritizing empathetic design and leveraging AI to handle the legal heavy-lifting, ChallanClear transforms a stressful, bureaucratic nightmare into a seamless, accessible experience.
 
-## ✨ Key Features
+## Key Features
 
 - **Guided Resolution Wizard**: A step-by-step flow (Verify → Grievance → Timeline) that breaks down complex bureaucratic processes into simple, digestible steps.
-- **AI-Assisted Drafting**: Uses Groq LLMs to translate simple citizen inputs ("I wasn't there") into structured, formal grievance letters.
+- **AI-Assisted Drafting**: Uses AI to translate simple citizen inputs ("I wasn't there") into structured, formal grievance letters.
 - **Mock RTO Database**: Powered by Prisma and SQLite to securely simulate real-time violation records.
 - **Real-Time Status Tracking**: A transparent timeline dashboard where citizens can track the status of their active disputes.
 - **Modern, Accessible UI**: Built with Tailwind CSS and Framer Motion for a premium, fast, and responsive user experience.
 
-## 🛠 Tech Stack
+## Tech Stack
 
 - **Framework**: [Next.js](https://nextjs.org/) (App Router, React Server Components)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/)
@@ -30,7 +30,7 @@ By prioritizing empathetic design and leveraging AI to handle the legal heavy-li
 - **AI Integration**: [Groq API](https://groq.com/) for high-speed LLM inference
 - **Deployment**: [Netlify](https://www.netlify.com/)
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - Node.js 18+ installed
@@ -72,7 +72,7 @@ By prioritizing empathetic design and leveraging AI to handle the legal heavy-li
 6. **View the application:**
    Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## 📂 Project Structure
+##  Project Structure
 
 - `app/` - Next.js App Router pages and layouts.
   - `page.tsx` - The main landing page / citizen search portal.
@@ -83,6 +83,6 @@ By prioritizing empathetic design and leveraging AI to handle the legal heavy-li
 - `prisma/` - Prisma schema definitions and database seeding scripts.
 - `public/` - Static assets and generated logos.
 
-## 📄 License
+## License
 
 This project is open-source and available under the [MIT License](LICENSE).
